@@ -48,7 +48,8 @@ export interface Citation extends Chunk {
   quote: string;
 }
 
-export type AnswerStatus = "answered" | "insufficient_evidence" | "unverified";
+export type AnswerStatus = "answered" | "insufficient_evidence" | "unverified" | "general";
+export type Scope = "course" | "general";
 
 export interface Answer {
   question: string;
@@ -60,6 +61,9 @@ export interface Answer {
   retrieved: Chunk[];
   citation_issues: string[];
   flagged_sources: number;
+  grounded: boolean;
+  confidence: "low" | "medium" | "high" | null;
+  double_check: string | null;
   latency_ms: { retrieval: number; generation: number; total: number };
 }
 
@@ -107,6 +111,7 @@ export interface Explanation {
 export interface ToolOutput<T> {
   result: T;
   sources: Record<string, Chunk>;
+  grounded: boolean;
   issues: string[];
   provider: string;
   model: string | null;
@@ -117,6 +122,7 @@ export interface ToolOutput<T> {
 export type ToolName = "generate_practice_quiz" | "make_flashcards" | "summarize_material" | "explain_concept" | "answer_question";
 
 export interface AgentResponse {
+  scope: Scope;
   decision: { tool: ToolName; reason: string; matched: string | null; topic: string | null; difficulty: Difficulty };
   output: Answer | ToolOutput<Quiz | { cards: Flashcard[] } | Summary | Explanation> | null;
   error: string | null;
@@ -225,10 +231,12 @@ export const api = {
     form.append("file", file);
     return request<DocumentInfo>(`/api/courses/${courseId}/documents`, { method: "POST", body: form });
   },
-  ask: (question: string, courseId: number | null, provider: string) =>
-    request<Answer>("/api/ask", json("POST", { question, course_id: courseId, provider })),
-  agent: (message: string, courseId: number, provider: string) =>
-    request<AgentResponse>("/api/agent", json("POST", { message, course_id: courseId, provider })),
+  ask: (question: string, courseId: number | null, provider: string, scope: Scope = "course") =>
+    request<Answer>("/api/ask", json("POST", { question, course_id: courseId, provider, scope })),
+  agent: (message: string, courseId: number | null, provider: string, scope: Scope = "course") =>
+    request<AgentResponse>("/api/agent", json("POST", { message, course_id: courseId, provider, scope })),
+  addNotes: (courseId: number, title: string, text: string) =>
+    request<DocumentInfo>(`/api/courses/${courseId}/notes`, json("POST", { title, text })),
   tool: <T>(tool: "summary" | "flashcards" | "quiz" | "explain", body: Record<string, unknown>) =>
     request<ToolOutput<T>>(`/api/tools/${tool}`, json("POST", body)),
   evalRuns: () => request<EvalRunInfo[]>("/api/evals"),

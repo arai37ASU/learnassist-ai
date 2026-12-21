@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { Chunk, Explanation, Flashcard, Quiz, Summary, ToolName, ToolOutput } from "../api";
 import { FileBadge, locationText } from "./Citations";
 import { Confetti, Mascot } from "./Mascot";
+import { recordActivity } from "../prefs";
+import { play } from "../sound";
 import { Button, cx, Icon, type IconName } from "./ui";
 
 export const TOOL_STYLE: Record<ToolName, { label: string; icon: IconName; chip: string; tile: string; accent: string }> = {
@@ -54,7 +56,9 @@ export function ToolMeta({ output }: { output: ToolOutput<unknown> }) {
       <p className="flex flex-wrap gap-x-4 text-xs text-faint">
         <span>{output.model}</span>
         <span>{(output.latency_ms / 1000).toFixed(1)} s</span>
-        <span>Built from {Object.keys(output.sources).length} course passages</span>
+        {output.grounded === false
+          ? <span className="text-amber">General knowledge · not checked against readings</span>
+          : <span>Built from {Object.keys(output.sources).length} course passages</span>}
       </p>
     </div>
   );
@@ -84,7 +88,7 @@ export function QuizView({ output }: { output: ToolOutput<Quiz> }) {
                     role="radio"
                     aria-checked={selected}
                     disabled={checked}
-                    onClick={() => setChosen((c) => ({ ...c, [qi]: oi }))}
+                    onClick={() => { play("click"); setChosen((c) => ({ ...c, [qi]: oi })); }}
                     className={cx(
                       "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-[15px] font-semibold ring-2 transition active:translate-y-[2px]",
                       !checked && (selected ? "la-pop bg-quiz-soft shadow-[0_3px_0_var(--color-quiz)] ring-quiz" : "bg-surface shadow-[0_3px_0_var(--color-line)] ring-line hover:ring-line-strong"),
@@ -111,7 +115,7 @@ export function QuizView({ output }: { output: ToolOutput<Quiz> }) {
         ))}
       </ol>
       {checked && (
-        <div className="la-rise relative mt-6 flex items-center gap-4 rounded-3xl bg-linear-to-br from-quiz-soft to-white px-4 py-3 ring-1 ring-quiz/15">
+        <div className="la-rise relative mt-6 flex items-center gap-4 rounded-3xl bg-linear-to-br from-quiz-soft to-surface px-4 py-3 ring-1 ring-quiz/15">
           {score / questions.length >= 0.7 && <Confetti />}
           <Mascot size={64} mood={score / questions.length >= 0.7 ? "happy" : "unsure"} follow={false} className="shrink-0" />
           <div className="min-w-0 flex-1">
@@ -119,7 +123,7 @@ export function QuizView({ output }: { output: ToolOutput<Quiz> }) {
               {score === questions.length ? "Perfect score!" : score / questions.length >= 0.7 ? "Nice work!" : "Good try. Let's review these."}
             </p>
             <div className="mt-1.5 flex items-center gap-3">
-              <div className="h-3 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-quiz/15">
+              <div className="h-3 flex-1 overflow-hidden rounded-full bg-[#081a33] ring-1 ring-quiz/40">
                 <div className="la-fill h-full rounded-full bg-linear-to-r from-quiz to-[#b18cff]" style={{ width: `${Math.max(4, (score / questions.length) * 100)}%` }} />
               </div>
               <span className="text-lg font-black text-quiz tabular-nums">{score}/{questions.length}</span>
@@ -130,7 +134,14 @@ export function QuizView({ output }: { output: ToolOutput<Quiz> }) {
       )}
       {!checked && (
         <div className="mt-6 flex items-center gap-3">
-          <Button onClick={() => setChecked(true)} disabled={answered === 0} className="bg-quiz [--press-base:var(--color-quiz-deep)]">Check answers</Button>
+          <Button onClick={() => {
+            setChecked(true);
+            play(score / questions.length >= 0.7 ? "success" : "wrong");
+            recordActivity((log) => {
+              const best = log.bestQuiz ? Number(log.bestQuiz.split("/")[0]) / Number(log.bestQuiz.split("/")[1]) : -1;
+              return { quizzes: log.quizzes + 1, bestQuiz: score / questions.length > best ? `${score}/${questions.length}` : log.bestQuiz };
+            });
+          }} disabled={answered === 0} className="border-quiz bg-quiz-deep">Check answers</Button>
           <span className="text-sm font-semibold text-muted">{answered} of {questions.length} answered</span>
         </div>
       )}
@@ -144,15 +155,15 @@ function FlipCard({ card, index, sources }: { card: Flashcard; index: number; so
   const face = "flip-face flex flex-col rounded-3xl p-5 ring-1";
   return (
     <li>
-      <button type="button" onClick={() => setFlipped((f) => !f)} className={cx("flip block h-48 w-full text-left", flipped && "is-flipped")}
+      <button type="button" onClick={() => { play("flip"); setFlipped((f) => !f); }} className={cx("flip block h-48 w-full text-left", flipped && "is-flipped")}
         aria-label={flipped ? `Card ${index + 1}: show question` : `Card ${index + 1}: show answer`}>
         <span className="flip-inner block">
-          <span className={cx(face, "bg-surface shadow-[0_4px_0_var(--color-line),var(--shadow-card)] ring-line")}>
+          <span className={cx(face, "bg-surface shadow-[4px_4px_0_#050d1c] ring-2 ring-line-strong")}>
             <span className="text-xs font-black tracking-wide text-cards uppercase">Card {index + 1}</span>
             <span className="mt-2 flex-1 text-[18px] leading-snug font-extrabold text-ink">{card.front}</span>
             <span className="flex items-center gap-1 text-xs text-faint"><Icon name="refresh" className="h-3.5 w-3.5" />Tap to reveal</span>
           </span>
-          <span className={cx(face, "flip-back bg-linear-to-br from-cards to-cards-deep text-white shadow-[0_4px_0_var(--color-cards-deep)] ring-cards")}>
+          <span className={cx(face, "flip-back bg-cards-deep text-white shadow-[4px_4px_0_#050d1c] ring-2 ring-cards")}>
             <span className="text-xs font-black tracking-wide text-white/80 uppercase">Answer</span>
             <span className="mt-2 flex-1 overflow-auto text-[16px] leading-relaxed font-semibold">{card.back}</span>
           </span>

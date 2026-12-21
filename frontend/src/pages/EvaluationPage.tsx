@@ -230,27 +230,27 @@ function ScoreStrip({ cases, threshold }: { cases: EvalCase[]; threshold: number
       <div className="relative mt-3 overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[540px]" role="img" aria-label="Best retrieval score per question, by whether it should be answered or refused, with the relevance threshold">
           {overlapHigh > overlapLow && (
-            <rect x={x(overlapLow)} y={18} width={x(overlapHigh) - x(overlapLow)} height={112} fill="#ff8a3d" opacity={0.09} rx={8} />
+            <rect x={x(overlapLow)} y={18} width={x(overlapHigh) - x(overlapLow)} height={112} fill="#f25c8c" opacity={0.12} />
           )}
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={18} y2={130} stroke="#e3e7ee" />
-              <text x={x(t)} y={147} textAnchor="middle" fontSize={11.5} fill="#8f9aad">{t.toFixed(1)}</text>
+              <line x1={x(t)} x2={x(t)} y1={18} y2={130} stroke="#1e3a63" />
+              <text x={x(t)} y={147} textAnchor="middle" fontSize={11.5} fill="#6683ab">{t.toFixed(1)}</text>
             </g>
           ))}
-          <text x={0} y={laneY.answer + 4} fontSize={13} fontWeight={600} fill="#1c2541">Answerable</text>
-          <text x={0} y={laneY.refuse + 4} fontSize={13} fontWeight={600} fill="#1c2541">Should refuse</text>
-          <line x1={x(threshold)} x2={x(threshold)} y1={10} y2={132} stroke="#1c2541" strokeWidth={1.5} strokeDasharray="4 4" />
-          <text x={x(threshold) + 6} y={14} fontSize={12} fontWeight={700} fill="#1c2541">gate {threshold}</text>
+          <text x={0} y={laneY.answer + 4} fontSize={13} fontWeight={600} fill="#e6f1ff">Answerable</text>
+          <text x={0} y={laneY.refuse + 4} fontSize={13} fontWeight={600} fill="#e6f1ff">Should refuse</text>
+          <line x1={x(threshold)} x2={x(threshold)} y1={10} y2={132} stroke="#ffffff" strokeWidth={1.5} strokeDasharray="4 4" />
+          <text x={x(threshold) + 6} y={14} fontSize={12} fontWeight={700} fill="#ffffff">gate {threshold}</text>
           {scored.map((c, i) => {
             const lane = c.should_refuse ? laneY.refuse : laneY.answer;
             const jitter = ((i * 7) % 5 - 2) * 4;
-            const color = c.should_refuse ? "#ff8a3d" : "#3a6ff7";
+            const color = c.should_refuse ? "#f25c8c" : "#29a9e0";
             return (
               <g key={c.id} onMouseEnter={() => setHover(c)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(c)} onBlur={() => setHover(null)} tabIndex={0} className="cursor-default focus:outline-none">
                 <circle cx={x(c.top_score!)} cy={lane + jitter} r={12} fill="transparent" />
                 <circle cx={x(c.top_score!)} cy={lane + jitter} r={hover?.id === c.id ? 7.5 : 6}
-                  fill={c.passed ? color : "#ffffff"} stroke={c.passed ? "#ffffff" : color} strokeWidth={c.passed ? 2 : 2.5} />
+                  fill={c.passed ? color : "#0f2342"} stroke={c.passed ? "#0f2342" : color} strokeWidth={c.passed ? 2 : 2.5} />
               </g>
             );
           })}

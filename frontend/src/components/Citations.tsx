@@ -26,7 +26,7 @@ export function Highlighted({ text, quotes }: { text: string; quotes: string[] }
 }
 
 const FILE_COLORS: Record<string, string> = {
-  pdf: "bg-[#fdecea] text-[#c53b3b]",
+  pdf: "bg-danger-soft text-danger",
   md: "bg-brand-soft text-brand",
   markdown: "bg-brand-soft text-brand",
   txt: "bg-ink/[0.06] text-muted",
@@ -78,7 +78,7 @@ function AnswerText({ text, numbers, onCite }: { text: string; numbers: Map<stri
             key={i}
             type="button"
             onClick={() => onCite(id)}
-            className="relative -top-[0.45em] mx-[1px] inline-grid h-[19px] min-w-[19px] place-items-center rounded-full bg-amber px-1 text-[10.5px] leading-none font-black text-ink shadow-[0_2px_0_#d9921a] transition hover:-translate-y-0.5 hover:bg-[#ffc95e]"
+            className="relative -top-[0.45em] mx-[1px] inline-grid h-[19px] min-w-[19px] place-items-center bg-amber px-1 text-[10.5px] leading-none font-black text-night shadow-[2px_2px_0_#050d1c] transition hover:-translate-y-0.5 hover:bg-[#ffc95e]"
             aria-label={`Show source ${n}`}
           >
             {n}
@@ -93,7 +93,10 @@ const STATUS = {
   answered: { icon: "checkCircle" as const, color: "text-ok", text: (n: number) => `Checked against ${n} course ${n === 1 ? "passage" : "passages"}` },
   insufficient_evidence: { icon: "info" as const, color: "text-warn", text: () => "Not covered by the course materials" },
   unverified: { icon: "alert" as const, color: "text-danger", text: () => "Quotes could not be verified" },
+  general: { icon: "info" as const, color: "text-amber", text: () => "General knowledge · not checked against your readings" },
 };
+
+const CONFIDENCE = { high: "text-ok", medium: "text-amber", low: "text-danger" } as const;
 
 export function AnswerView({ answer }: { answer: Answer }) {
   const groups = groupCitations(answer.citations);
@@ -105,12 +108,24 @@ export function AnswerView({ answer }: { answer: Answer }) {
 
   return (
     <div className="space-y-4">
-      <p className={cx("flex items-center gap-1.5 text-[13px] font-extrabold", status.color)}>
+      <p className={cx("flex flex-wrap items-center gap-1.5 text-[13px] font-extrabold", status.color)}>
         <Icon name={status.icon} className="h-4 w-4" />
         {status.text(groups.length)}
+        {answer.confidence && (
+          <span className={cx("font-pixel ml-2 border-2 border-current px-1.5 text-[10px] uppercase", CONFIDENCE[answer.confidence])}>
+            {answer.confidence} confidence
+          </span>
+        )}
       </p>
 
       <AnswerText text={answer.answer} numbers={numbers} onCite={(id) => setOpen(id)} />
+
+      {answer.double_check && (
+        <p className="flex items-start gap-2 border-l-3 border-amber bg-amber-soft/60 px-3 py-2 text-sm text-[#ffe7a8]">
+          <Icon name="search" className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
+          <span><span className="font-semibold">Worth double-checking:</span> {answer.double_check}</span>
+        </p>
+      )}
 
       {answer.status === "unverified" && (
         <p className="text-sm text-danger">The model answered, but none of its quotes matched the course text. Treat this answer with caution.</p>
@@ -127,7 +142,7 @@ export function AnswerView({ answer }: { answer: Answer }) {
                 aria-expanded={open === g.id}
                 className={cx(
                   "flex max-w-full items-center gap-2.5 rounded-2xl py-1.5 pr-3.5 pl-1.5 text-left ring-2 transition active:translate-y-[2px]",
-                  open === g.id ? "bg-brand-tint shadow-[0_3px_0_var(--color-brand)] ring-brand" : "bg-surface shadow-[0_3px_0_var(--color-line)] ring-line hover:ring-line-strong",
+                  open === g.id ? "bg-brand-tint shadow-[3px_3px_0_#050d1c] ring-cyan" : "bg-[#0b1f3b] shadow-[3px_3px_0_#050d1c] ring-line-strong hover:ring-cyan",
                 )}
               >
                 <FileBadge filename={g.chunk.filename} />
@@ -135,13 +150,13 @@ export function AnswerView({ answer }: { answer: Answer }) {
                   <span className="block truncate text-[13.5px] font-extrabold text-ink">{g.chunk.filename}</span>
                   <span className="block truncate text-xs text-muted">{locationText(g.chunk)}</span>
                 </span>
-                <span className="ml-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-amber text-[10.5px] font-black text-ink">{g.number}</span>
+                <span className="ml-1 grid h-5 w-5 shrink-0 place-items-center bg-amber text-[10.5px] font-black text-night">{g.number}</span>
               </button>
             ))}
           </div>
 
           {openGroup && (
-            <div className="la-rise mt-3 rounded-2xl bg-[#fffdf6] p-4 ring-2 ring-amber-soft">
+            <div className="la-rise mt-3 bg-[#0b1f3b] p-4 ring-2 ring-amber/40">
               <div className="mb-2 flex items-start justify-between gap-3">
                 <p className="text-sm">
                   <span className="font-semibold">{openGroup.chunk.filename}</span>
@@ -177,9 +192,11 @@ export function AnswerView({ answer }: { answer: Answer }) {
         {answer.flagged_sources > 0 && (
           <span className="flex items-center gap-1 text-warn"><Icon name="shield" className="h-3.5 w-3.5" />{answer.flagged_sources} flagged passage ignored as instructions</span>
         )}
-        <button type="button" onClick={() => setShowRetrieved((v) => !v)} className="flex items-center gap-1 hover:text-ink">
-          <Icon name="search" className="h-3.5 w-3.5" />{showRetrieved ? "Hide" : "View"} search results ({answer.retrieved.length})
-        </button>
+        {answer.retrieved.length > 0 && (
+          <button type="button" onClick={() => setShowRetrieved((v) => !v)} className="flex items-center gap-1 hover:text-ink">
+            <Icon name="search" className="h-3.5 w-3.5" />{showRetrieved ? "Hide" : "View"} search results ({answer.retrieved.length})
+          </button>
+        )}
       </div>
 
       {showRetrieved && (

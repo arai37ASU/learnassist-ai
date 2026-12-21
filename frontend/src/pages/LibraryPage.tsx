@@ -97,6 +97,19 @@ export default function LibraryPage() {
                 <input ref={fileInput} type="file" multiple accept={ALLOWED_EXTENSIONS.join(",")} className="sr-only" onChange={(e) => upload(e.target.files)} aria-label="Choose files to upload" />
               </div>
 
+              <PasteNotes courseCode={course.code} onAdd={async (title, text) => {
+                try {
+                  const doc = await api.addNotes(course.id, title, text);
+                  setMessages([{ tone: "info", text: `${doc.filename} added: ${doc.chunk_count} passages. Ask about it on the Ask page.` }]);
+                  load();
+                  refreshCourses();
+                  return true;
+                } catch (e) {
+                  setMessages([{ tone: "danger", text: (e as Error).message }]);
+                  return false;
+                }
+              }} />
+
               {messages.map((m, i) => <Notice key={i} tone={m.tone}>{m.text}</Notice>)}
 
               {documents === null ? <Thinking label="Loading readings" /> : documents.length === 0 ? (
@@ -162,6 +175,49 @@ export default function LibraryPage() {
         </aside>
       </div>
     </>
+  );
+}
+
+function PasteNotes({ courseCode, onAdd }: { courseCode: string; onAdd: (title: string, text: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)}
+        className="font-pixel flex w-full items-center justify-center gap-2 border-2 border-dashed border-line-strong py-3 text-[11px] tracking-[0.15em] text-muted uppercase hover:border-cyan hover:text-white">
+        <Icon name="plus" className="h-4 w-4" strokeWidth={2.4} />No file? Paste notes on any topic
+      </button>
+    );
+  }
+
+  return (
+    <Card className="la-rise p-5">
+      <form className="space-y-3" onSubmit={async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        if (await onAdd(title.trim(), text)) { setTitle(""); setText(""); setOpen(false); }
+        setSaving(false);
+      }}>
+        <div className="flex items-center justify-between">
+          <p className="font-pixel text-[13px] text-cyan uppercase">Paste notes into {courseCode}</p>
+          <button type="button" onClick={() => setOpen(false)} className="p-1 text-faint hover:text-ink" aria-label="Close"><Icon name="x" /></button>
+        </div>
+        <Field label="Title">
+          <input className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} required minLength={2} maxLength={80} placeholder="e.g. Photosynthesis lecture notes" />
+        </Field>
+        <Field label="Notes" hint="Lecture notes, a textbook section, an article. Use # headings to get section-level citations.">
+          <textarea className={cx(inputClass, "min-h-40 resize-y")} value={text} onChange={(e) => setText(e.target.value)} required minLength={40} maxLength={200000}
+            placeholder={"# Photosynthesis\n\nPlants turn light, water and carbon dioxide into glucose and oxygen..."} />
+        </Field>
+        <div className="flex items-center gap-3">
+          <Button type="submit" disabled={saving}>{saving ? "Adding…" : "Add notes"}</Button>
+          <span className="text-xs text-faint">{text.length.toLocaleString()} characters</span>
+        </div>
+      </form>
+    </Card>
   );
 }
 

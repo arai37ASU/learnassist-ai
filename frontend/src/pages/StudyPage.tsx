@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, type Difficulty, type DocumentInfo, type Explanation, type Flashcard, type Quiz, type Summary, type ToolName, type ToolOutput } from "../api";
+import { api, type Scope, type Difficulty, type DocumentInfo, type Explanation, type Flashcard, type Quiz, type Summary, type ToolName, type ToolOutput } from "../api";
 import { useApp } from "../App";
 import { Mascot } from "../components/Mascot";
+import { ModelSetup } from "../components/ModelSetup";
 import { ExplanationView, FlashcardsView, QuizView, SummaryView, TOOL_STYLE } from "../components/ToolViews";
 import { Button, Card, cx, Field, Icon, inputClass, Notice, PageHeader, Segmented, Thinking } from "../components/ui";
 
@@ -21,7 +22,8 @@ type Output =
   | { tool: "explain"; data: ToolOutput<Explanation> };
 
 export default function StudyPage() {
-  const { course, provider, providers, selectProvider } = useApp();
+  const { course, provider } = useApp();
+  const [scope, setScope] = useState<Scope>(() => (localStorage.getItem("scope") === "general" ? "general" : "course"));
   const [tool, setTool] = useState<Tool>("quiz");
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -38,20 +40,20 @@ export default function StudyPage() {
     if (course) api.documents(course.id).then(setDocuments).catch(() => setDocuments([]));
   }, [course]);
 
-  const generator = providers.find((p) => p.available && p.generates_study_tools);
   const canGenerate = Boolean(provider?.generates_study_tools && provider.available);
+  const general = scope === "general";
   const current = TOOLS.find((t) => t.value === tool)!;
   const style = TOOL_STYLE[current.name];
 
   async function generate(e: FormEvent) {
     e.preventDefault();
-    if (!course || !provider) return;
+    if (!provider || (!general && !course)) return;
     setLoading(true);
     setError(null);
     setOutput(null);
     const body = {
-      course_id: course.id, provider: provider.name, topic: topic.trim() || null, difficulty, count,
-      document_id: documentId === "" ? null : documentId,
+      course_id: general ? null : course!.id, scope, provider: provider.name, topic: topic.trim() || null, difficulty, count,
+      document_id: general || documentId === "" ? null : documentId,
     };
     try {
       if (tool === "quiz") setOutput({ tool, data: await api.tool<Quiz>("quiz", body) });
@@ -65,11 +67,18 @@ export default function StudyPage() {
     }
   }
 
-  const needsTopic = tool === "explain";
+  const needsTopic = tool === "explain" || general;
 
   return (
     <>
-      <PageHeader title="Study tools" description={`Turn ${course?.code ?? "your course"} readings into practice. Every question and card links back to the passage it came from.`} />
+      <PageHeader
+        title="Study tools"
+        description={general
+          ? "Make quizzes, flashcards, summaries and explanations on any topic, from Pip's general knowledge."
+          : `Turn ${course?.code ?? "your course"} readings into practice. Every question and card links back to the passage it came from.`}
+        actions={<Segmented label="Source" value={scope} onChange={(next) => { setScope(next); localStorage.setItem("scope", next); setOutput(null); setError(null); }}
+          options={[{ value: "course", label: "Course readings", icon: "book" }, { value: "general", label: "Any topic", icon: "search" }]} />}
+      />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" role="radiogroup" aria-label="Study tool">
         {TOOLS.map((t) => {
@@ -95,28 +104,17 @@ export default function StudyPage() {
         })}
       </div>
 
-      {!canGenerate && (
-        <div className="mb-6">
-          <Notice title="Study tools need a language model">
-            The extractive baseline answers questions by quoting the readings, but it cannot write questions or explanations.{" "}
-            {generator ? (
-              <button type="button" className="font-semibold underline" onClick={() => selectProvider(generator.name)}>Switch to {generator.label}</button>
-            ) : (
-              <>Add <code className="rounded bg-white/60 px-1 font-mono text-[13px]">ANTHROPIC_API_KEY</code> to <code className="rounded bg-white/60 px-1 font-mono text-[13px]">.env</code> or start Ollama, then restart the server.</>
-            )}
-          </Notice>
-        </div>
-      )}
+      {!canGenerate && <div className="mb-6"><ModelSetup /></div>}
 
       <div className="grid gap-6 lg:grid-cols-[290px_1fr]">
         <Card className="h-fit p-5">
           <form onSubmit={generate} className="space-y-4">
-            <Field label={needsTopic ? "Concept" : "Topic"} hint={needsTopic ? undefined : "Optional. Leave empty to cover the whole course."}>
+            <Field label={tool === "explain" ? "Concept" : "Topic"} hint={needsTopic ? (general ? "Any subject: volcanoes, the Cold War, Python loops…" : undefined) : "Optional. Leave empty to cover the whole course."}>
               <input className={inputClass} value={topic} maxLength={300} required={needsTopic} onChange={(e) => setTopic(e.target.value)}
-                placeholder={needsTopic ? "e.g. load factor" : "e.g. heaps"} />
+                placeholder={general ? (tool === "explain" ? "e.g. inflation" : "e.g. the solar system") : tool === "explain" ? "e.g. load factor" : "e.g. heaps"} />
             </Field>
 
-            {tool === "summary" && (
+            {tool === "summary" && !general && (
               <Field label="Reading">
                 <select className={inputClass} value={documentId} onChange={(e) => setDocumentId(e.target.value ? Number(e.target.value) : "")}>
                   <option value="">Whole course</option>
@@ -141,7 +139,7 @@ export default function StudyPage() {
               </Field>
             )}
 
-            <Button type="submit" className="w-full" disabled={loading || !canGenerate || !course}>
+            <Button type="submit" className="w-full" disabled={loading || !canGenerate || (!general && !course)}>
               <Icon name={style.icon} />{loading ? "Generating…" : `Create ${style.label.toLowerCase()}`}
             </Button>
           </form>
@@ -154,7 +152,7 @@ export default function StudyPage() {
             <Card className="flex h-full min-h-60 flex-col items-center justify-center p-8 text-center">
               <Mascot size={96} mood="idle" />
               <p className="mt-2 text-lg font-black">Your {style.label.toLowerCase()} will appear here</p>
-              <p className="mt-1 max-w-sm text-sm text-muted">Pick a topic and press Create. Everything is generated from the {course?.code ?? "course"} readings only.</p>
+              <p className="mt-1 max-w-sm text-sm text-muted">Pick a topic and press Create. {general ? "Made from Pip's general knowledge and labelled as such." : `Everything is generated from the ${course?.code ?? "course"} readings only.`}</p>
             </Card>
           )}
           {output && (

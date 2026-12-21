@@ -47,8 +47,8 @@ export function Icon({ name, className = "h-4 w-4", strokeWidth = 1.8 }: { name:
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "press bg-brand text-white disabled:bg-line-strong",
-  secondary: "press bg-surface text-ink ring-2 ring-line-strong [--press-base:var(--color-line-strong)] disabled:text-faint",
+  primary: "press bg-brand-deep text-white",
+  secondary: "press bg-surface text-cyan",
   ghost: "text-muted hover:bg-ink/5 hover:text-ink",
   danger: "text-danger hover:bg-danger-soft",
 };
@@ -58,7 +58,7 @@ export function Button({ variant = "primary", className, ...props }: ButtonHTMLA
     <button
       {...props}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-extrabold tracking-wide disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[13px] uppercase disabled:cursor-not-allowed",
         buttonStyles[variant],
         className,
       )}
@@ -67,7 +67,7 @@ export function Button({ variant = "primary", className, ...props }: ButtonHTMLA
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-3xl bg-surface shadow-[var(--shadow-card)] ring-1 ring-line/70", className)}>{children}</div>;
+  return <div className={cx("bg-surface shadow-[var(--shadow-card)]", className)}>{children}</div>;
 }
 
 type Tone = "neutral" | "brand" | "ok" | "warn" | "danger";
@@ -82,7 +82,7 @@ const toneStyles: Record<Tone, string> = {
 
 export function Pill({ tone = "neutral", children, title }: { tone?: Tone; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold", toneStyles[tone])}>
+    <span title={title} className={cx("font-pixel inline-flex items-center gap-1 px-2 py-0.5 text-[10.5px] uppercase", toneStyles[tone])}>
       {children}
     </span>
   );
@@ -92,9 +92,9 @@ export function Thinking({ label = "Working" }: { label?: string }) {
   return (
     <span className="inline-flex items-center gap-2.5 text-sm text-muted" role="status" aria-live="polite">
       <span className="flex gap-1" aria-hidden>
-        <span className="la-dot h-2 w-2 rounded-full bg-brand" />
-        <span className="la-dot h-2 w-2 rounded-full bg-amber" />
-        <span className="la-dot h-2 w-2 rounded-full bg-coral" />
+        <span className="la-dot h-2 w-2 bg-cyan" />
+        <span className="la-dot h-2 w-2 bg-pink" />
+        <span className="la-dot h-2 w-2 bg-amber" />
       </span>
       {label}
     </span>
@@ -102,15 +102,15 @@ export function Thinking({ label = "Working" }: { label?: string }) {
 }
 
 const noticeStyles = {
-  warn: { box: "bg-warn-soft text-[#7a4a0c] ring-warn/20", icon: "alert" as IconName, iconColor: "text-warn" },
-  danger: { box: "bg-danger-soft text-[#8e2626] ring-danger/20", icon: "alert" as IconName, iconColor: "text-danger" },
-  info: { box: "bg-brand-tint text-ink ring-brand/15", icon: "info" as IconName, iconColor: "text-brand" },
+  warn: { box: "bg-warn-soft text-[#ffe7a8] ring-warn/60", icon: "alert" as IconName, iconColor: "text-warn" },
+  danger: { box: "bg-danger-soft text-[#ffd0d9] ring-danger/60", icon: "alert" as IconName, iconColor: "text-danger" },
+  info: { box: "bg-brand-tint text-ink ring-cyan/40", icon: "info" as IconName, iconColor: "text-cyan" },
 };
 
 export function Notice({ tone = "warn", title, children }: { tone?: keyof typeof noticeStyles; title?: string; children: ReactNode }) {
   const s = noticeStyles[tone];
   return (
-    <div role={tone === "danger" ? "alert" : undefined} className={cx("flex gap-3 rounded-2xl px-4 py-3.5 text-sm ring-1", s.box)}>
+    <div role={tone === "danger" ? "alert" : undefined} className={cx("flex gap-3 px-4 py-3.5 text-sm ring-2", s.box)}>
       <Icon name={s.icon} className={cx("mt-0.5 h-4 w-4 shrink-0", s.iconColor)} />
       <div className="min-w-0">
         {title && <p className="font-semibold">{title}</p>}
@@ -124,8 +124,8 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
-        <h1 className="text-[30px] leading-tight font-black text-ink">{title}</h1>
-        {description && <p className="mt-1.5 text-[15px] text-muted">{description}</p>}
+        <h1 className="chroma text-[30px] leading-tight uppercase">{title}</h1>
+        {description && <p className="mt-2 text-[14px] text-muted">{description}</p>}
       </div>
       {actions}
     </header>
@@ -135,7 +135,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-bold text-ink">{label}</span>
+      <span className="font-pixel mb-1.5 block text-[11px] text-cyan uppercase">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
     </label>
@@ -143,11 +143,11 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export const inputClass =
-  "w-full rounded-xl bg-surface px-3.5 py-2.5 text-[15px] text-ink ring-2 ring-line placeholder:text-faint transition focus:ring-brand focus:outline-none";
+  "w-full bg-[#081a33] px-3.5 py-2.5 text-[14px] text-ink ring-2 ring-line-strong placeholder:text-faint focus:ring-cyan focus:outline-none";
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string; icon?: IconName }[]; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-2xl bg-ink/[0.06] p-1">
+    <div role="radiogroup" aria-label={label} className="inline-flex gap-1 bg-[#081a33] p-1 ring-2 ring-line-strong">
       {options.map((o) => (
         <button
           key={o.value}
@@ -156,8 +156,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-sm font-bold transition",
-            value === o.value ? "la-pop bg-surface text-brand-strong shadow-[0_2px_0_var(--color-line-strong)]" : "text-muted hover:text-ink",
+            "font-pixel inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase",
+            value === o.value ? "la-pop bg-cyan text-night" : "text-muted hover:bg-white/5 hover:text-ink",
           )}
         >
           {o.icon && <Icon name={o.icon} className="h-3.5 w-3.5" />}
@@ -171,8 +171,8 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
 export function EmptyState({ icon = "book", title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span className="clay grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft text-brand"><Icon name={icon} className="h-6 w-6" /></span>
-      <p className="mt-3 text-lg font-extrabold text-ink">{title}</p>
+      <span className="clay grid h-12 w-12 place-items-center bg-brand-soft text-cyan"><Icon name={icon} className="h-6 w-6" /></span>
+      <p className="font-pixel mt-3 text-[15px] text-ink uppercase">{title}</p>
       {children && <div className="mx-auto mt-1 max-w-md text-sm text-muted">{children}</div>}
     </div>
   );
