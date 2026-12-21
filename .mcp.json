@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "learnassist": {
+      "command": ".venv/bin/python",
+      "args": ["-m", "learnassist.mcp_server"],
+      "env": {
+        "LEARNASSIST_DATA_DIR": "data/runtime"
+      }
+    }
+  }
+}
