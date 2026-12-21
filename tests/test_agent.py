@@ -57,4 +57,4 @@ def test_agent_reports_missing_model_but_keeps_its_decision(seeded):
     response = make_agent(library).run("Make flashcards about heaps", ids["DSA101"], "extractive")
     assert response["decision"]["tool"] == "make_flashcards"
     assert response["output"] is None
-    assert "cannot generate study tools" in response["error"]
+    assert "needs a language model" in response["error"]

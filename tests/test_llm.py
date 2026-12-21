@@ -129,7 +129,7 @@ def test_registry_falls_back_to_extractive_when_nothing_is_configured(settings, 
     status = {p["name"]: p for p in registry.status()}
     assert status["extractive"]["available"] and not status["anthropic"]["available"]
     assert registry.default_name() == "extractive"
-    with pytest.raises(ProviderUnavailable, match="cannot generate study tools"):
+    with pytest.raises(ProviderUnavailable, match="needs a language model"):
         registry.get("extractive")
     with pytest.raises(ProviderUnavailable, match="Unknown provider"):
         registry.get("gpt-17")

@@ -86,23 +86,29 @@ class StudyAgent:
         self.tools = tools
         self.providers = providers
 
-    def run(self, message: str, course_id: int, provider_name: str | None = None) -> dict:
+    def run(self, message: str, course_id: int | None, provider_name: str | None = None, scope: str = "course") -> dict:
+        """scope "course" works from the course's readings; "general" answers any topic from the model."""
         decision = route(message)
         provider_name = provider_name or self.providers.default_name()
-        response = {"decision": asdict(decision), "output": None, "error": None}
+        general = scope == "general" or course_id is None
+        tool_course = None if general else course_id
+        response = {"decision": asdict(decision), "scope": "general" if general else "course", "output": None, "error": None}
         try:
             if decision.tool == DEFAULT_TOOL:
-                response["output"] = self.assistant.answer(message, course_id, provider_name).to_dict()
+                answer = (self.assistant.answer_general(message, provider_name) if general
+                          else self.assistant.answer(message, course_id, provider_name))
+                response["output"] = answer.to_dict()
                 return response
             provider = self.providers.get(provider_name)
+            topic = decision.topic if not general else (decision.topic or message)
             if decision.tool == "generate_practice_quiz":
-                response["output"] = self.tools.quiz(provider, course_id, decision.topic, decision.difficulty)
+                response["output"] = self.tools.quiz(provider, tool_course, topic, decision.difficulty)
             elif decision.tool == "make_flashcards":
-                response["output"] = self.tools.flashcards(provider, course_id, decision.topic)
+                response["output"] = self.tools.flashcards(provider, tool_course, topic)
             elif decision.tool == "summarize_material":
-                response["output"] = self.tools.summarize(provider, course_id, topic=decision.topic)
+                response["output"] = self.tools.summarize(provider, tool_course, topic=topic)
             else:
-                response["output"] = self.tools.explain(provider, course_id, decision.topic or message)
+                response["output"] = self.tools.explain(provider, tool_course, decision.topic or message)
         except (ProviderUnavailable, ProviderOutputError) as error:
             response["error"] = str(error)
         return response

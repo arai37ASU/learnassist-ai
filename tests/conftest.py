@@ -53,7 +53,7 @@ class FakeProvider:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    return Settings(data_dir=tmp_path / "data", min_relevance=0.15, default_provider="extractive")
+    return Settings(data_dir=tmp_path / "data", min_relevance=0.15, default_provider="extractive", env_file=None)
 
 
 @pytest.fixture

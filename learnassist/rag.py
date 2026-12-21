@@ -15,13 +15,14 @@ import html
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Literal
 
 import numpy as np
 from pydantic import BaseModel, Field
 
 from learnassist.ingest import split_sentences
 from learnassist.library import CourseLibrary, RetrievedChunk
-from learnassist.llm import Provider, ProviderRegistry
+from learnassist.llm import Provider, ProviderRegistry, ProviderUnavailable
 from learnassist.safety import UNTRUSTED_SOURCES_RULE, looks_like_injection, source_block
 
 
@@ -47,6 +48,20 @@ Rules:
 
 {UNTRUSTED_SOURCES_RULE}"""
 
+class GeneralAnswer(BaseModel):
+    answer: str = Field(description="A clear answer for a student, 2 to 6 sentences.")
+    confidence: Literal["low", "medium", "high"] = Field(description="How sure you are that the answer is correct.")
+    double_check: str = Field(description="One sentence on what the student should verify in a textbook or with an instructor.")
+
+
+GENERAL_SYSTEM = """You are LearnAssist, a friendly tutor. Answer the student's question from your general knowledge.
+
+Rules:
+1. Explain in plain words, 2 to 6 sentences, with a short example when it helps.
+2. If you are not sure, say so and set confidence to low. Never guess at specific facts.
+3. Do not invent citations, page numbers, URLs, quotes or statistics.
+4. In double_check, name the one thing most worth verifying in a textbook or with an instructor."""
+
 INSUFFICIENT_MESSAGE = (
     "I couldn't find this in the course materials, so I won't guess. "
     "Try rephrasing the question, choosing a different course, or asking your instructor."
@@ -67,7 +82,7 @@ class Citation:
 class AnswerResult:
     question: str
     answer: str
-    status: str  # answered | insufficient_evidence | unverified
+    status: str  # answered | insufficient_evidence | unverified | general
     provider: str
     model: str | None
     citations: list[Citation] = field(default_factory=list)
@@ -75,10 +90,13 @@ class AnswerResult:
     citation_issues: list[str] = field(default_factory=list)
     retrieval_ms: float = 0.0
     generation_ms: float = 0.0
+    confidence: str | None = None
+    double_check: str | None = None
 
     def to_dict(self) -> dict:
         return {
             "question": self.question, "answer": self.answer, "status": self.status,
+            "grounded": self.status != "general", "confidence": self.confidence, "double_check": self.double_check,
             "provider": self.provider, "model": self.model,
             "citations": [c.to_dict() for c in self.citations],
             "retrieved": [c.to_dict() for c in self.retrieved],
@@ -162,6 +180,22 @@ class Assistant:
             result = answer_with_model(question, retrieved, self.providers.get(provider_name))
         result.generation_ms = (time.perf_counter() - started) * 1000
         result.retrieval_ms = retrieval_ms
+        return result
+
+
+    def answer_general(self, question: str, provider_name: str | None = None) -> AnswerResult:
+        """Answer from the model's general knowledge, for topics with no course readings.
+        Clearly not grounded: no citations, a confidence level and a note on what to verify."""
+        provider_name = provider_name or self.providers.default_name()
+        if provider_name == ProviderRegistry.EXTRACTIVE:
+            raise ProviderUnavailable(
+                "Answering any topic needs a language model. Start Ollama or add a Claude API key (see Settings).")
+        provider = self.providers.get(provider_name)
+        started = time.perf_counter()
+        draft = provider.generate(GENERAL_SYSTEM, f"<question>\n{question.strip()}\n</question>", GeneralAnswer)
+        result = AnswerResult(question, draft.answer.strip(), "general", provider.name, provider.model,
+                              confidence=draft.confidence, double_check=draft.double_check.strip())
+        result.generation_ms = (time.perf_counter() - started) * 1000
         return result
 
 

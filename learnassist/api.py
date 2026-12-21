@@ -5,8 +5,10 @@ import logging
 import os
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -22,6 +24,16 @@ from learnassist.study_tools import StudyTools
 
 logger = logging.getLogger(__name__)
 EVAL_RESULTS_DIR = PROJECT_ROOT / "evals" / "results"
+
+# The app has no login, so it only answers requests addressed to this computer. Checking the Host
+# header stops DNS-rebinding attacks; checking Origin on writes stops other websites you visit
+# from sending requests to your local server. Add names with LEARNASSIST_ALLOWED_HOSTS if needed.
+LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1", "testserver"]
+
+
+def allowed_hosts() -> list[str]:
+    extra = [h.strip() for h in os.environ.get("LEARNASSIST_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    return LOCAL_HOSTS + extra
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 
 
@@ -37,20 +49,31 @@ class SearchIn(BaseModel):
     k: int = Field(default=5, ge=1, le=20)
 
 
+Scope = Literal["course", "general"]
+
+
 class AskIn(BaseModel):
     question: str = Field(min_length=2, max_length=2000)
     course_id: int | None = None
     provider: str | None = None
+    scope: Scope = "course"
 
 
 class AgentIn(BaseModel):
     message: str = Field(min_length=2, max_length=2000)
-    course_id: int
+    course_id: int | None = None
     provider: str | None = None
+    scope: Scope = "course"
+
+
+class NotesIn(BaseModel):
+    title: str = Field(min_length=2, max_length=80)
+    text: str = Field(min_length=40, max_length=200_000)
 
 
 class ToolIn(BaseModel):
-    course_id: int
+    course_id: int | None = None
+    scope: Scope = "course"
     provider: str | None = None
     topic: str | None = Field(default=None, max_length=300)
     document_id: int | None = None
@@ -74,6 +97,16 @@ def create_app(settings: Settings | None = None, library: CourseLibrary | None =
         seed(library)
 
     app = FastAPI(title="LearnAssist AI", version="1.0.0")
+    hosts = allowed_hosts()
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
+
+    @app.middleware("http")
+    async def reject_cross_site_writes(request: Request, call_next):
+        origin = request.headers.get("origin")
+        if request.method not in ("GET", "HEAD", "OPTIONS") and origin:
+            if (urlparse(origin).hostname or "") not in hosts:
+                return JSONResponse({"detail": "Requests from other websites are not allowed."}, status_code=403)
+        return await call_next(request)
     app.state.library = library
     app.state.providers = providers
 
@@ -145,36 +178,59 @@ def create_app(settings: Settings | None = None, library: CourseLibrary | None =
     def search(body: SearchIn):
         return [c.to_dict() for c in library.search(body.query, body.course_id, body.k)]
 
+    @app.post("/api/courses/{course_id}/notes", status_code=201)
+    def add_notes(course_id: int, body: NotesIn):
+        """Typed or pasted notes become a Markdown document, so any topic can become a course."""
+        return library.add_document(course_id, f"{body.title.strip()}.md", body.text.encode("utf-8"))
+
     @app.post("/api/ask")
     def ask(body: AskIn):
+        if body.scope == "general":
+            return assistant.answer_general(body.question, body.provider).to_dict()
         return assistant.answer(body.question, body.course_id, body.provider).to_dict()
 
     @app.post("/api/agent")
     def run_agent(body: AgentIn):
+        if body.scope == "course":
+            if body.course_id is None:
+                raise HTTPException(422, "Choose a course, or switch to any-topic mode.")
+            library.get_course(body.course_id)
+        return agent.run(body.message, body.course_id, body.provider, body.scope)
+
+    def course_for(body: ToolIn) -> int | None:
+        if body.scope == "general":
+            if not body.topic or not body.topic.strip():
+                raise HTTPException(422, "Name a topic to study.")
+            return None
+        if body.course_id is None:
+            raise HTTPException(422, "Choose a course, or switch to any-topic mode.")
         library.get_course(body.course_id)
-        return agent.run(body.message, body.course_id, body.provider)
+        return body.course_id
 
     def provider_for(body: ToolIn):
-        library.get_course(body.course_id)
         return providers.get(body.provider or providers.default_name())
 
     @app.post("/api/tools/summary")
     def summary(body: ToolIn):
-        return tools.summarize(provider_for(body), body.course_id, body.document_id, body.topic)
+        course_id = course_for(body)
+        return tools.summarize(provider_for(body), course_id, body.document_id if course_id else None, body.topic)
 
     @app.post("/api/tools/flashcards")
     def flashcards(body: ToolIn):
-        return tools.flashcards(provider_for(body), body.course_id, body.topic, body.count)
+        course_id = course_for(body)
+        return tools.flashcards(provider_for(body), course_id, body.topic, body.count)
 
     @app.post("/api/tools/quiz")
     def quiz(body: ToolIn):
-        return tools.quiz(provider_for(body), body.course_id, body.topic, body.difficulty, body.count)
+        course_id = course_for(body)
+        return tools.quiz(provider_for(body), course_id, body.topic, body.difficulty, body.count)
 
     @app.post("/api/tools/explain")
     def explain(body: ToolIn):
         if not body.topic or not body.topic.strip():
             raise HTTPException(422, "Name the concept to explain.")
-        return tools.explain(provider_for(body), body.course_id, body.topic)
+        course_id = course_for(body)
+        return tools.explain(provider_for(body), course_id, body.topic)
 
     @app.get("/api/evals")
     def list_eval_runs():
@@ -198,6 +254,10 @@ def create_app(settings: Settings | None = None, library: CourseLibrary | None =
         def spa(path: str):
             if path.startswith("api/"):
                 raise HTTPException(404, "Not found.")
+            # Real files from the build (favicon.svg) are served as themselves; everything else is the app.
+            candidate = (FRONTEND_DIST / path).resolve()
+            if path and candidate.is_file() and FRONTEND_DIST.resolve() in candidate.parents:
+                return FileResponse(candidate)
             return FileResponse(FRONTEND_DIST / "index.html")
 
     return app

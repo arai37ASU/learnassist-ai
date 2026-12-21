@@ -14,6 +14,7 @@ from typing import Protocol, TypeVar
 
 import anthropic
 import httpx
+from dotenv import dotenv_values
 from pydantic import BaseModel, ValidationError
 
 from learnassist.config import Settings
@@ -141,13 +142,24 @@ class ProviderRegistry:
 
     EXTRACTIVE = "extractive"  # the no-model baseline; see rag.answer_extractive
 
+    OLLAMA_RECHECK_SECONDS = 5
+
     def __init__(self, settings: Settings):
         self.settings = settings
         self._cache: dict[str, Provider] = {}
         self._ollama_checked_at = 0.0
         self._ollama_ok = False
 
+    def _refresh_env(self) -> None:
+        """Pick up an API key added to .env after the server started."""
+        if not self.settings.env_file or not self.settings.env_file.exists():
+            return
+        for key, value in dotenv_values(self.settings.env_file).items():
+            if key == "ANTHROPIC_API_KEY" and value and not os.environ.get(key):
+                os.environ[key] = value
+
     def status(self) -> list[dict]:
+        self._refresh_env()
         anthropic_ready = bool(os.environ.get("ANTHROPIC_API_KEY")) or "anthropic" in self._cache
         return [
             {"name": self.EXTRACTIVE, "label": "Extractive baseline (no LLM)", "available": True,
@@ -155,10 +167,11 @@ class ProviderRegistry:
              "note": "Quotes the most relevant retrieved sentences. Always available; used as the evaluation baseline."},
             {"name": "anthropic", "label": "Claude (Anthropic API)", "available": anthropic_ready,
              "model": self.settings.anthropic_model, "generates_study_tools": True,
-             "note": None if anthropic_ready else "Set ANTHROPIC_API_KEY to enable."},
+             "note": None if anthropic_ready else "Add ANTHROPIC_API_KEY to .env. It is picked up without a restart."},
             {"name": "ollama", "label": "Local model (Ollama)", "available": self._ollama_reachable(),
              "model": self.settings.ollama_model, "generates_study_tools": True,
-             "note": None if self._ollama_ok else f"Start Ollama at {self.settings.ollama_url} to enable."},
+             "note": None if self._ollama_ok else
+             f"Run `ollama serve` and `ollama pull {self.settings.ollama_model}`. LearnAssist notices within seconds."},
         ]
 
     def default_name(self) -> str:
@@ -168,12 +181,14 @@ class ProviderRegistry:
 
     def get(self, name: str) -> Provider:
         if name == self.EXTRACTIVE:
-            raise ProviderUnavailable("The extractive baseline cannot generate study tools. Configure Claude or Ollama.")
+            raise ProviderUnavailable("This needs a language model. Start Ollama or add a Claude API key; "
+                                      "Settings shows how. No restart needed.")
         if name in self._cache:
             return self._cache[name]
         if name == "anthropic":
+            self._refresh_env()
             if not os.environ.get("ANTHROPIC_API_KEY"):
-                raise ProviderUnavailable("Claude is not configured. Set ANTHROPIC_API_KEY and restart the server.")
+                raise ProviderUnavailable("Claude is not configured. Add ANTHROPIC_API_KEY to .env (no restart needed).")
             provider = AnthropicProvider(self.settings.anthropic_model, self.settings.llm_timeout_seconds)
         elif name == "ollama":
             provider = OllamaProvider(self.settings.ollama_url, self.settings.ollama_model, self.settings.llm_timeout_seconds)
@@ -189,7 +204,7 @@ class ProviderRegistry:
     def _ollama_reachable(self) -> bool:
         if "ollama" in self._cache and not isinstance(self._cache["ollama"], OllamaProvider):
             return True  # a test double
-        if time.monotonic() - self._ollama_checked_at > 30:
+        if time.monotonic() - self._ollama_checked_at > self.OLLAMA_RECHECK_SECONDS:
             probe = OllamaProvider(self.settings.ollama_url, self.settings.ollama_model, 2)
             self._ollama_ok = probe.is_reachable()
             self._ollama_checked_at = time.monotonic()

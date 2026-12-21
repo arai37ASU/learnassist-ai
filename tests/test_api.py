@@ -129,3 +129,32 @@ def test_eval_results_are_served_read_only(client):
     assert client.get("/api/evals/20260101-000000_extractive_test").json()["provider"] == "extractive"
     assert client.get("/api/evals/..%2F..%2Fpyproject").status_code == 404
     assert client.get("/api/evals/missing").status_code == 404
+
+
+def test_built_files_are_served_but_nothing_outside_the_build(library, registry, tmp_path, monkeypatch):
+    from learnassist import api as api_module
+
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>app</html>")
+    (dist / "favicon.svg").write_text("<svg/>")
+    (tmp_path / "secret.txt").write_text("do not serve")
+    monkeypatch.setattr(api_module, "FRONTEND_DIST", dist)
+    client = TestClient(create_app(library.settings, library, registry, seed_samples=False))
+
+    assert client.get("/favicon.svg").text == "<svg/>"
+    assert client.get("/library").text == "<html>app</html>"
+    assert client.get("/..%2fsecret.txt").text == "<html>app</html>"
+    assert client.get("/api/unknown").status_code == 404
+
+
+def test_only_local_requests_are_accepted(client):
+    """DNS rebinding sends a foreign Host header; a malicious page sends its own Origin."""
+    assert client.get("/api/health", headers={"host": "evil.example.com"}).status_code == 400
+    assert client.get("/api/health", headers={"host": "localhost:8000"}).status_code == 200
+
+    body = {"code": "EVIL1", "title": "Created by another site"}
+    blocked = client.post("/api/courses", json=body, headers={"origin": "https://evil.example.com"})
+    assert blocked.status_code == 403
+    assert client.post("/api/courses", json=body, headers={"origin": "http://localhost:5173"}).status_code == 201
+    assert client.delete("/api/courses/1", headers={"origin": "https://evil.example.com"}).status_code == 403

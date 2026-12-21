@@ -95,11 +95,23 @@ If the sources do not cover the request, produce fewer items rather than inventi
 {UNTRUSTED_SOURCES_RULE}"""
 
 
+GENERAL_TOOL_SYSTEM = """You are LearnAssist, a study assistant. Create study material on the topic the student names,
+from your general knowledge. Keep every fact accurate and standard; if you are unsure of a fact, leave it out.
+Do not invent citations, page numbers, URLs or statistics. Set every source_id to "general" and leave source_ids empty."""
+
+
 class StudyTools:
+    """Each tool works in two modes: grounded in a course's readings (course_id given),
+    or from the model's general knowledge on any topic (course_id None), which is labelled as such."""
+
     def __init__(self, library: CourseLibrary):
         self.library = library
 
-    def _context(self, course_id: int, topic: str | None, k: int = 6, document_id: int | None = None) -> dict[str, RetrievedChunk]:
+    def _context(self, course_id: int | None, topic: str | None, k: int = 6, document_id: int | None = None) -> dict[str, RetrievedChunk]:
+        if course_id is None:
+            if not topic:
+                raise ProviderOutputError("Name a topic to study.")
+            return {}
         if topic:
             chunks = self.library.search(topic, course_id, k)
         else:
@@ -108,17 +120,18 @@ class StudyTools:
             raise ProviderOutputError("There is no course material to work from yet. Upload documents first.")
         return source_ids(chunks)
 
-    def summarize(self, provider: Provider, course_id: int, document_id: int | None = None, topic: str | None = None) -> dict:
+    def summarize(self, provider: Provider, course_id: int | None, document_id: int | None = None, topic: str | None = None) -> dict:
         sources = self._context(course_id, topic, k=8, document_id=document_id)
-        request = f"Summarize the material{' about: ' + topic if topic else ''}. Give 4 to 8 key points and up to 8 key terms."
+        subject = f"the material about: {topic}" if course_id is not None and topic else (topic or "the material")
+        request = f"Summarize {subject}. Give 4 to 8 key points and up to 8 key terms."
         return self._run(provider, sources, request, Summary, lambda s: _keep_known(s, "key_points", sources))
 
-    def flashcards(self, provider: Provider, course_id: int, topic: str | None, count: int = 8) -> dict:
+    def flashcards(self, provider: Provider, course_id: int | None, topic: str | None, count: int = 8) -> dict:
         sources = self._context(course_id, topic)
         request = f"Write {count} flashcards{' about: ' + topic if topic else ''}. Each card tests one idea."
         return self._run(provider, sources, request, FlashcardSet, lambda s: _keep_known(s, "cards", sources))
 
-    def quiz(self, provider: Provider, course_id: int, topic: str | None, difficulty: Difficulty = "medium", count: int = 5) -> dict:
+    def quiz(self, provider: Provider, course_id: int | None, topic: str | None, difficulty: Difficulty = "medium", count: int = 5) -> dict:
         sources = self._context(course_id, topic)
         request = (
             f"Write {count} multiple-choice questions{' about: ' + topic if topic else ''}. "
@@ -130,7 +143,7 @@ class StudyTools:
         result["difficulty"] = difficulty
         return result
 
-    def explain(self, provider: Provider, course_id: int, concept: str) -> dict:
+    def explain(self, provider: Provider, course_id: int | None, concept: str) -> dict:
         sources = self._context(course_id, concept)
         request = f"Explain this concept to a student: {concept}"
 
@@ -143,11 +156,17 @@ class StudyTools:
 
     def _run(self, provider: Provider, sources: dict[str, RetrievedChunk], request: str, schema, check) -> dict:
         started = time.perf_counter()
-        result = provider.generate(TOOL_SYSTEM, build_prompt(request, sources), schema)
-        issues = check(result)
+        if sources:
+            result = provider.generate(TOOL_SYSTEM, build_prompt(request, sources), schema)
+            issues = check(result)
+        else:
+            # General knowledge: there is nothing to check items against, so the output is marked ungrounded.
+            result = provider.generate(GENERAL_TOOL_SYSTEM, f"<request>\n{request}\n</request>", schema)
+            issues = []
         return {
             "result": result.model_dump(),
             "sources": {sid: chunk.to_dict() for sid, chunk in sources.items()},
+            "grounded": bool(sources),
             "issues": issues,
             "provider": provider.name,
             "model": provider.model,

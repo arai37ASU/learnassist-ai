@@ -70,7 +70,7 @@ async def test_errors_reach_the_client_with_their_message(registry):
         unknown = await client.call_tool("search_course_materials", {"query": "heaps", "course_code": "NOPE"})
         no_model = await client.call_tool("generate_practice_quiz", {"course_code": "DSA101"})
     assert unknown.is_error and "Known courses: DSA101, ML201" in unknown.content[0].text
-    assert no_model.is_error and "cannot generate study tools" in no_model.content[0].text
+    assert no_model.is_error and "needs a language model" in no_model.content[0].text
 
 
 async def test_quiz_tool_with_a_mocked_model(registry, monkeypatch):
