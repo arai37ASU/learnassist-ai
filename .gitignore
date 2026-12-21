@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data (SQLite database and FAISS index are rebuilt from uploads)
+data/runtime/
+
+# Secrets
+.env
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+.DS_Store

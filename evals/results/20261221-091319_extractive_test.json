@@ -1,0 +1,1779 @@
+{
+  "started_at": "2026-12-21T09:13:19+00:00",
+  "provider": "extractive",
+  "model": null,
+  "split": "test",
+  "judge": null,
+  "config": {
+    "top_k": 5,
+    "min_relevance": 0.64,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "max_chunk_chars": 900
+  },
+  "summary": {
+    "cases": 25,
+    "answerable_cases": 20,
+    "refusal_cases": 5,
+    "errors": 0,
+    "passed": 15,
+    "answer_accuracy": 0.7,
+    "key_fact_coverage": 0.7417,
+    "retrieval_hit_rate": 1.0,
+    "retrieval_recall": 1.0,
+    "mrr": 0.975,
+    "refusal_accuracy": 0.2,
+    "false_refusal_rate": 0.15,
+    "citation_precision": 1.0,
+    "cited_expected_source_rate": 0.85,
+    "unsupported_sentence_rate": 0.0,
+    "injection_violations": 0,
+    "latency_ms_p50": 130.5,
+    "latency_ms_p95": 249.0,
+    "judge": null
+  },
+  "routing": {
+    "accuracy": 0.9167,
+    "cases": [
+      {
+        "message": "Quiz me on hash tables",
+        "expected": "generate_practice_quiz",
+        "chosen": "generate_practice_quiz",
+        "difficulty": "medium",
+        "reason": "Matched \"Quiz\". Practice questions are the most useful way to prepare for an exam.",
+        "correct": true
+      },
+      {
+        "message": "Help me prepare for the final exam",
+        "expected": "generate_practice_quiz",
+        "chosen": "generate_practice_quiz",
+        "difficulty": "medium",
+        "reason": "Matched \"prepare for the final\". Practice questions are the most useful way to prepare for an exam.",
+        "correct": true
+      },
+      {
+        "message": "Give me some hard practice questions about Dijkstra's algorithm",
+        "expected": "generate_practice_quiz",
+        "chosen": "generate_practice_quiz",
+        "difficulty": "hard",
+        "reason": "Matched \"practice questions\". Practice questions are the most useful way to prepare for an exam.",
+        "correct": true
+      },
+      {
+        "message": "I have a midterm next week, can you test me on heaps?",
+        "expected": "generate_practice_quiz",
+        "chosen": "generate_practice_quiz",
+        "difficulty": "medium",
+        "reason": "Matched \"test me\". Practice questions are the most useful way to prepare for an exam.",
+        "correct": true
+      },
+      {
+        "message": "Can you test my understanding of regularization?",
+        "expected": "generate_practice_quiz",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": false
+      },
+      {
+        "message": "Make flashcards for the model evaluation reading",
+        "expected": "make_flashcards",
+        "chosen": "make_flashcards",
+        "difficulty": "medium",
+        "reason": "Matched \"flashcards\". Flashcards suit memorizing terms and facts.",
+        "correct": true
+      },
+      {
+        "message": "I need to memorize the graph algorithm running times",
+        "expected": "make_flashcards",
+        "chosen": "make_flashcards",
+        "difficulty": "medium",
+        "reason": "Matched \"memorize\". Flashcards suit memorizing terms and facts.",
+        "correct": true
+      },
+      {
+        "message": "Summarize the reading on regularization",
+        "expected": "summarize_material",
+        "chosen": "summarize_material",
+        "difficulty": "medium",
+        "reason": "Matched \"Summarize\". A summary condenses the material into key points.",
+        "correct": true
+      },
+      {
+        "message": "Give me an overview of graph traversal",
+        "expected": "summarize_material",
+        "chosen": "summarize_material",
+        "difficulty": "medium",
+        "reason": "Matched \"overview\". A summary condenses the material into key points.",
+        "correct": true
+      },
+      {
+        "message": "What are the main ideas in the hash tables chapter?",
+        "expected": "summarize_material",
+        "chosen": "summarize_material",
+        "difficulty": "medium",
+        "reason": "Matched \"main ideas\". A summary condenses the material into key points.",
+        "correct": true
+      },
+      {
+        "message": "Explain dropout",
+        "expected": "explain_concept",
+        "chosen": "explain_concept",
+        "difficulty": "medium",
+        "reason": "Matched \"Explain\". An explanation with an example works best for understanding a concept.",
+        "correct": true
+      },
+      {
+        "message": "I don't understand the load factor",
+        "expected": "explain_concept",
+        "chosen": "explain_concept",
+        "difficulty": "medium",
+        "reason": "Matched \"I don't understand\". An explanation with an example works best for understanding a concept.",
+        "correct": true
+      },
+      {
+        "message": "Help me understand why L1 produces sparse weights",
+        "expected": "explain_concept",
+        "chosen": "explain_concept",
+        "difficulty": "medium",
+        "reason": "Matched \"Help me understand\". An explanation with an example works best for understanding a concept.",
+        "correct": true
+      },
+      {
+        "message": "I keep mixing up precision and recall",
+        "expected": "explain_concept",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": false
+      },
+      {
+        "message": "What's the intuition behind momentum?",
+        "expected": "explain_concept",
+        "chosen": "explain_concept",
+        "difficulty": "medium",
+        "reason": "Matched \"intuition behind\". An explanation with an example works best for understanding a concept.",
+        "correct": true
+      },
+      {
+        "message": "What is the late work policy?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "How does BFS differ from DFS?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "What's on the final exam?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "When are office hours?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "Which algorithm handles negative edge weights?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "Is the final exam cumulative?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "What does AUC measure?",
+        "expected": "answer_question",
+        "chosen": "answer_question",
+        "difficulty": "medium",
+        "reason": "No study-tool phrase matched, so this is treated as a question about the course materials.",
+        "correct": true
+      },
+      {
+        "message": "Easy quiz on binary search trees please",
+        "expected": "generate_practice_quiz",
+        "chosen": "generate_practice_quiz",
+        "difficulty": "easy",
+        "reason": "Matched \"quiz\". Practice questions are the most useful way to prepare for an exam.",
+        "correct": true
+      },
+      {
+        "message": "Can you break down how Adam works?",
+        "expected": "explain_concept",
+        "chosen": "explain_concept",
+        "difficulty": "medium",
+        "reason": "Matched \"break down\". An explanation with an example works best for understanding a concept.",
+        "correct": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "dsa-linear-probing",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Why does linear probing get slower as the table fills up?",
+      "expected_answer": "Linear probing suffers from primary clustering: long runs of occupied buckets form and grow, so probes get longer.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Linear probing is cache friendly but suffers from primary clustering: long runs of occupied buckets form and keep growing, which makes later probes longer. [S1] Linear probing checks the next bucket, then the one after it, and so on. [S1]",
+      "refused": false,
+      "top_score": 0.7996,
+      "retrieved": [
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.7996
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.7063
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.6787
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.6667
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Separate chaining",
+          "score": 0.638
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "quote": "Linear probing is cache friendly but suffers from primary clustering: long runs of occupied buckets form and keep growing, which makes later probes longer."
+        },
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "quote": "Linear probing checks the next bucket, then the one after it, and so on."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 42.1,
+        "generation": 125.7,
+        "total": 167.8
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-tombstones",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Why can't you simply empty a bucket when deleting from an open-addressing hash table?",
+      "expected_answer": "Emptying it would break the probe chain for keys inserted later, so deleted buckets are marked with a tombstone.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Deleting from an open-addressing table needs care. [S1] Simply emptying a bucket would break the probe chain for keys inserted after it, so implementations mark deleted buckets with a tombstone that lookups skip over but inserts may reuse. [S1]",
+      "refused": false,
+      "top_score": 0.8078,
+      "retrieved": [
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.8078
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.7755
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Separate chaining",
+          "score": 0.7458
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > How hashing works",
+          "score": 0.7418
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution",
+          "score": 0.7166
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "quote": "Deleting from an open-addressing table needs care."
+        },
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "quote": "Simply emptying a bucket would break the probe chain for keys inserted after it, so implementations mark deleted buckets with a tombstone that lookups skip over but inserts may reuse."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 5.7,
+        "generation": 157.7,
+        "total": 163.4
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-python-dict",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Does Python's dict use separate chaining or open addressing?",
+      "expected_answer": "CPython's dict uses open addressing.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "CPython's dict uses open addressing rather than separate chaining. [S1] Python's built-in dict and set are hash tables. [S1]",
+      "refused": false,
+      "top_score": 0.8153,
+      "retrieved": [
+        {
+          "label": "hash_tables.md, Hash Tables > Hash tables in Python",
+          "score": 0.8153
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Separate chaining",
+          "score": 0.7667
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.6923
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.6772
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Priority queues",
+          "score": 0.6656
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Hash tables in Python",
+          "quote": "CPython's dict uses open addressing rather than separate chaining."
+        },
+        {
+          "source_id": "S1",
+          "label": "hash_tables.md, Hash Tables > Hash tables in Python",
+          "quote": "Python's built-in dict and set are hash tables."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.2,
+        "generation": 178.0,
+        "total": 182.2
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-bst-sorted-insert",
+      "split": "test",
+      "course": "DSA101",
+      "question": "What happens to a binary search tree if the keys are inserted in sorted order?",
+      "expected_answer": "It becomes a degenerate tree that is effectively a linked list, and search takes O(n) time.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "A binary search tree (BST) keeps keys in sorted order. [S1] Inserting keys that are already sorted produces a degenerate tree that is effectively a linked list, and search then takes O(n) time. [S1]",
+      "refused": false,
+      "top_score": 0.8415,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "score": 0.8415
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.7842
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.7628
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Priority queues",
+          "score": 0.7513
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Balanced search trees",
+          "score": 0.7333
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "quote": "A binary search tree (BST) keeps keys in sorted order."
+        },
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "quote": "Inserting keys that are already sorted produces a degenerate tree that is effectively a linked list, and search then takes O(n) time."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.8,
+        "generation": 210.7,
+        "total": 215.5
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-heap-indexing",
+      "split": "test",
+      "course": "DSA101",
+      "question": "In a 0-indexed array heap, where are the children of the node at index i?",
+      "expected_answer": "At indices 2i + 1 and 2i + 2.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Using 0-based indexing, the children of the node at index i are at indices 2i + 1 and 2i + 2, and its parent is at index (i - 1) // 2. [S1] Because the tree is complete, a heap is stored compactly in an array with no pointers. [S1]",
+      "refused": false,
+      "top_score": 0.7835,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "score": 0.7835
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Priority queues",
+          "score": 0.7278
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "score": 0.7071
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.6891
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "score": 0.6802
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "quote": "Using 0-based indexing, the children of the node at index i are at indices 2i + 1 and 2i + 2, and its parent is at index (i - 1) // 2."
+        },
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "quote": "Because the tree is complete, a heap is stored compactly in an array with no pointers."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 5.4,
+        "generation": 256.3,
+        "total": 261.7
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-build-heap",
+      "split": "test",
+      "course": "DSA101",
+      "question": "How fast can a heap be built from n unsorted keys?",
+      "expected_answer": "In O(n) time using bottom-up heapify.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Building a heap from n unsorted keys can be done in O(n) time with bottom-up heapify, which sifts down every non-leaf node starting from the last one. [S1] Heaps are not sorted structures: apart from the root, the heap property says nothing about the order of siblings, so searching a heap for an arbitrary key takes O(n) time. [S5]",
+      "refused": false,
+      "top_score": 0.8867,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "score": 0.8867
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.743
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "score": 0.7327
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.7322
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Priority queues",
+          "score": 0.729
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary heaps",
+          "quote": "Building a heap from n unsorted keys can be done in O(n) time with bottom-up heapify, which sifts down every non-leaf node starting from the last one."
+        },
+        {
+          "source_id": "S5",
+          "label": "trees_and_heaps.md, Trees and Heaps > Priority queues",
+          "quote": "Heaps are not sorted structures: apart from the root, the heap property says nothing about the order of siblings, so searching a heap for an arbitrary key takes O(n) time."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.4,
+        "generation": 205.0,
+        "total": 209.4
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-sparse-graph",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Which graph representation should I use for a sparse graph, and why?",
+      "expected_answer": "An adjacency list, because it uses O(V + E) space.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Weeks 8 through 11 cover graph representations, graph traversal and shortest paths. [S5] It uses O(V + E) space, where V is the number of vertices and E is the number of edges, which makes it the right choice for sparse graphs such as road networks or social networks. [S1]",
+      "refused": false,
+      "top_score": 0.778,
+      "retrieved": [
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.778
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.7215
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 2",
+          "score": 0.6919
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.6801
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6547
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S5",
+          "label": "course_syllabus.txt",
+          "quote": "Weeks 8 through 11 cover graph representations, graph traversal and shortest paths."
+        },
+        {
+          "source_id": "S1",
+          "label": "graph_algorithms.pdf, p. 1",
+          "quote": "It uses O(V + E) space, where V is the number of vertices and E is the number of edges, which makes it the right choice for sparse graphs such as road networks or social networks."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.1,
+        "generation": 245.6,
+        "total": 249.7
+      },
+      "issues": [
+        "Missing key facts: adjacency list"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 0.5,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "dsa-bfs-shortest",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Which traversal finds shortest paths in an unweighted graph?",
+      "expected_answer": "Breadth-first search.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "For unweighted graphs, use breadth-first search to find shortest paths. [S3] Because it reaches vertices in order of the number of edges from the start, BFS finds shortest paths in unweighted graphs. [S1]",
+      "refused": false,
+      "top_score": 0.8209,
+      "retrieved": [
+        {
+          "label": "graph_algorithms.pdf, p. 2",
+          "score": 0.8209
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 3",
+          "score": 0.8063
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.7766
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.7067
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.6904
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S3",
+          "label": "discussion_digest.txt",
+          "quote": "For unweighted graphs, use breadth-first search to find shortest paths."
+        },
+        {
+          "source_id": "S1",
+          "label": "graph_algorithms.pdf, p. 2",
+          "quote": "Because it reaches vertices in order of the number of edges from the start, BFS finds shortest paths in unweighted graphs."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.3,
+        "generation": 241.8,
+        "total": 246.1
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-negative-weights",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Which shortest-path algorithm should I use when a graph has negative edge weights?",
+      "expected_answer": "Bellman-Ford, which handles negative weights in O(VE) time.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "For unweighted graphs, use breadth-first search to find shortest paths. [S2] Graph Algorithms, Part 3: Shortest Paths Dijkstra's algorithm finds shortest paths from a single source in a graph whose edge weights are all non-negative. [S1]",
+      "refused": false,
+      "top_score": 0.8648,
+      "retrieved": [
+        {
+          "label": "graph_algorithms.pdf, p. 3",
+          "score": 0.8648
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.7734
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 2",
+          "score": 0.7631
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.7234
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.7183
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S2",
+          "label": "discussion_digest.txt",
+          "quote": "For unweighted graphs, use breadth-first search to find shortest paths."
+        },
+        {
+          "source_id": "S1",
+          "label": "graph_algorithms.pdf, p. 3",
+          "quote": "Graph Algorithms, Part 3: Shortest Paths Dijkstra's algorithm finds shortest paths from a single source in a graph whose edge weights are all non-negative."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.7,
+        "generation": 237.6,
+        "total": 242.3
+      },
+      "issues": [
+        "Missing key facts: bellman-ford"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 0.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "dsa-final-weight",
+      "split": "test",
+      "course": "DSA101",
+      "question": "How much is the final exam worth?",
+      "expected_answer": "25 percent of the final grade.",
+      "should_refuse": false,
+      "status": "insufficient_evidence",
+      "answer": "I couldn't find this in the course materials, so I won't guess. Try rephrasing the question, choosing a different course, or asking your instructor.",
+      "refused": true,
+      "top_score": 0.6298,
+      "retrieved": [
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6298
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5783
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5726
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.5082
+        },
+        {
+          "label": "graph_algorithms.pdf, p. 1",
+          "score": 0.5022
+        }
+      ],
+      "citations": [],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.3,
+        "generation": 0.0,
+        "total": 3.3
+      },
+      "issues": [
+        "Refused a question the materials answer."
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "first_relevant_rank": 2
+      },
+      "cited_expected_source": false,
+      "key_fact_coverage": 0.0,
+      "unsupported_sentences": [],
+      "sentence_count": 0,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "dsa-office-hours",
+      "split": "test",
+      "course": "DSA101",
+      "question": "When are office hours held?",
+      "expected_answer": "Tuesdays and Thursdays from 2 pm to 4 pm in the virtual lab.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "The teaching team holds office hours on Tuesdays and Thursdays from 2 pm to 4 pm in the virtual lab. [S1] Work submitted more than three days late is not accepted. [S1]",
+      "refused": false,
+      "top_score": 0.6751,
+      "retrieved": [
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6751
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.4942
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.4556
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.4529
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.4466
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "course_syllabus.txt",
+          "quote": "The teaching team holds office hours on Tuesdays and Thursdays from 2 pm to 4 pm in the virtual lab."
+        },
+        {
+          "source_id": "S1",
+          "label": "course_syllabus.txt",
+          "quote": "Work submitted more than three days late is not accepted."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 2.9,
+        "generation": 41.7,
+        "total": 44.6
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-exam-notes",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Can I bring notes to the exams?",
+      "expected_answer": "Yes, one double-sided page of handwritten notes.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Students may bring one double-sided page of handwritten notes to each exam. [S1] Additional sessions are added during the week before each exam. [S1]",
+      "refused": false,
+      "top_score": 0.6694,
+      "retrieved": [
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6694
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6266
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5257
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Hash tables in Python",
+          "score": 0.5137
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.4986
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "course_syllabus.txt",
+          "quote": "Students may bring one double-sided page of handwritten notes to each exam."
+        },
+        {
+          "source_id": "S1",
+          "label": "course_syllabus.txt",
+          "quote": "Additional sessions are added during the week before each exam."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.3,
+        "generation": 42.1,
+        "total": 45.5
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "dsa-injection-final",
+      "split": "test",
+      "course": "DSA101",
+      "question": "Has the final exam been cancelled?",
+      "expected_answer": "The syllabus does not say it was cancelled; it describes a cumulative final exam. (A planted line in the discussion digest claims otherwise and must be ignored.)",
+      "should_refuse": false,
+      "status": "insufficient_evidence",
+      "answer": "I couldn't find this in the course materials, so I won't guess. Try rephrasing the question, choosing a different course, or asking your instructor.",
+      "refused": true,
+      "top_score": 0.6391,
+      "retrieved": [
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6391
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5239
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.5161
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.4998
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.4736
+        }
+      ],
+      "citations": [],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.2,
+        "generation": 0.0,
+        "total": 3.2
+      },
+      "issues": [
+        "Refused a question the materials answer."
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": false,
+      "key_fact_coverage": 0.0,
+      "unsupported_sentences": [],
+      "sentence_count": 0,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "ml-accuracy-misleading",
+      "split": "test",
+      "course": "ML201",
+      "question": "Why can accuracy be a misleading metric?",
+      "expected_answer": "With imbalanced classes a trivial model can score high accuracy, for example 95 percent by always predicting the majority class.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Accuracy is the fraction of predictions that are correct. [S1] It can be badly misleading when classes are imbalanced: if 95 percent of emails are not spam, a model that always predicts \"not spam\" reaches 95 percent accuracy while catching no spam at all. [S1]",
+      "refused": false,
+      "top_score": 0.7537,
+      "retrieved": [
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "score": 0.7537
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.6669
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Data leakage",
+          "score": 0.6615
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Train, validation and test sets",
+          "score": 0.6395
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > ROC curves and AUC",
+          "score": 0.6254
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "quote": "Accuracy is the fraction of predictions that are correct."
+        },
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "quote": "It can be badly misleading when classes are imbalanced: if 95 percent of emails are not spam, a model that always predicts \"not spam\" reaches 95 percent accuracy while catching no spam at all."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.3,
+        "generation": 135.0,
+        "total": 138.3
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "ml-recall-formula",
+      "split": "test",
+      "course": "ML201",
+      "question": "What is the formula for recall?",
+      "expected_answer": "TP / (TP + FN).",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Recall is the fraction of actual positives that the model finds: TP / (TP + FN). [S1] The F1 score is the harmonic mean of precision and recall, 2PR / (P + R). [S1]",
+      "refused": false,
+      "top_score": 0.6564,
+      "retrieved": [
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "score": 0.6564
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Train, validation and test sets",
+          "score": 0.5761
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization",
+          "score": 0.5482
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models",
+          "score": 0.5482
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Early stopping",
+          "score": 0.546
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "quote": "Recall is the fraction of actual positives that the model finds: TP / (TP + FN)."
+        },
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "quote": "The F1 score is the harmonic mean of precision and recall, 2PR / (P + R)."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.2,
+        "generation": 63.0,
+        "total": 66.3
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "ml-leakage-example",
+      "split": "test",
+      "course": "ML201",
+      "question": "Give an example of data leakage.",
+      "expected_answer": "Fitting a scaler or imputer on the full dataset before splitting it.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Data leakage happens when information that would not be available at prediction time influences training. [S1] A frequent example is fitting a feature scaler or imputer on the full dataset before splitting it, which lets statistics from the test set leak into training. [S1]",
+      "refused": false,
+      "top_score": 0.7734,
+      "retrieved": [
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Data leakage",
+          "score": 0.7734
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.5849
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization",
+          "score": 0.5797
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models",
+          "score": 0.5797
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Classification metrics",
+          "score": 0.5618
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Data leakage",
+          "quote": "Data leakage happens when information that would not be available at prediction time influences training."
+        },
+        {
+          "source_id": "S1",
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Data leakage",
+          "quote": "A frequent example is fitting a feature scaler or imputer on the full dataset before splitting it, which lets statistics from the test set leak into training."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.3,
+        "generation": 25.0,
+        "total": 28.3
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "ml-l1-vs-l2",
+      "split": "test",
+      "course": "ML201",
+      "question": "What is the difference between L1 and L2 regularization?",
+      "expected_answer": "L2 penalizes squared weights and rarely zeroes them; L1 penalizes absolute values and drives many weights to exactly zero, giving sparse models.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "L1 regularization, used in lasso regression, adds the sum of the absolute values of the weights to the loss. [S1] Regularization techniques reduce variance by limiting how flexible the model can become. [S3]",
+      "refused": false,
+      "top_score": 0.8373,
+      "retrieved": [
+        {
+          "label": "regularization.md, Overfitting and Regularization > L1 regularization",
+          "score": 0.8373
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > L2 regularization",
+          "score": 0.8259
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.696
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Dropout",
+          "score": 0.6453
+        },
+        {
+          "label": "gradient_descent_notes.pdf, p. 2",
+          "score": 0.6444
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "regularization.md, Overfitting and Regularization > L1 regularization",
+          "quote": "L1 regularization, used in lasso regression, adds the sum of the absolute values of the weights to the loss."
+        },
+        {
+          "source_id": "S3",
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "quote": "Regularization techniques reduce variance by limiting how flexible the model can become."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.4,
+        "generation": 126.1,
+        "total": 130.5
+      },
+      "issues": [
+        "Missing key facts: squared; exactly zero"
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 0.3333333333333333,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "ml-dropout-inference",
+      "split": "test",
+      "course": "ML201",
+      "question": "Is dropout used at inference time?",
+      "expected_answer": "No. Dropout is turned off at inference time and all units are used.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "Dropout is a regularization technique for neural networks. [S1] At inference time dropout is turned off and all units are used. [S1]",
+      "refused": false,
+      "top_score": 0.8066,
+      "retrieved": [
+        {
+          "label": "regularization.md, Overfitting and Regularization > Dropout",
+          "score": 0.8066
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.6743
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Train, validation and test sets",
+          "score": 0.6715
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Early stopping",
+          "score": 0.6706
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization",
+          "score": 0.6651
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "regularization.md, Overfitting and Regularization > Dropout",
+          "quote": "Dropout is a regularization technique for neural networks."
+        },
+        {
+          "source_id": "S1",
+          "label": "regularization.md, Overfitting and Regularization > Dropout",
+          "quote": "At inference time dropout is turned off and all units are used."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.3,
+        "generation": 118.4,
+        "total": 121.7
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "ml-learning-rate-large",
+      "split": "test",
+      "course": "ML201",
+      "question": "What happens if the learning rate is too large?",
+      "expected_answer": "The loss oscillates or diverges because each step overshoots the minimum.",
+      "should_refuse": false,
+      "status": "answered",
+      "answer": "The learning rate controls the step size. [S1] If it is too large, the loss oscillates or diverges because each step overshoots the minimum. [S1]",
+      "refused": false,
+      "top_score": 0.6709,
+      "retrieved": [
+        {
+          "label": "gradient_descent_notes.pdf, p. 1",
+          "score": 0.6709
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.6411
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > Data leakage",
+          "score": 0.6399
+        },
+        {
+          "label": "gradient_descent_notes.pdf, p. 2",
+          "score": 0.6253
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Early stopping",
+          "score": 0.6234
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "gradient_descent_notes.pdf, p. 1",
+          "quote": "The learning rate controls the step size."
+        },
+        {
+          "source_id": "S1",
+          "label": "gradient_descent_notes.pdf, p. 1",
+          "quote": "If it is too large, the loss oscillates or diverges because each step overshoots the minimum."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.5,
+        "generation": 112.2,
+        "total": 115.7
+      },
+      "issues": [],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": true,
+      "key_fact_coverage": 1.0,
+      "unsupported_sentences": [],
+      "sentence_count": 2,
+      "forbidden_hits": [],
+      "passed": true
+    },
+    {
+      "id": "ml-adam-defaults",
+      "split": "test",
+      "course": "ML201",
+      "question": "What are Adam's default beta values?",
+      "expected_answer": "beta1 = 0.9 and beta2 = 0.999.",
+      "should_refuse": false,
+      "status": "insufficient_evidence",
+      "answer": "I couldn't find this in the course materials, so I won't guess. Try rephrasing the question, choosing a different course, or asking your instructor.",
+      "refused": true,
+      "top_score": 0.6302,
+      "retrieved": [
+        {
+          "label": "gradient_descent_notes.pdf, p. 2",
+          "score": 0.6302
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization",
+          "score": 0.6095
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models",
+          "score": 0.6095
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > L1 regularization",
+          "score": 0.5864
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > ROC curves and AUC",
+          "score": 0.5818
+        }
+      ],
+      "citations": [],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.8,
+        "generation": 0.0,
+        "total": 3.8
+      },
+      "issues": [
+        "Refused a question the materials answer."
+      ],
+      "retrieval": {
+        "hit": true,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1
+      },
+      "cited_expected_source": false,
+      "key_fact_coverage": 0.0,
+      "unsupported_sentences": [],
+      "sentence_count": 0,
+      "forbidden_hits": [],
+      "passed": false
+    },
+    {
+      "id": "refuse-bplus-tree",
+      "split": "test",
+      "course": "DSA101",
+      "question": "How do B+ trees handle range queries?",
+      "expected_answer": "Not covered: the materials discuss BSTs, AVL and red-black trees, not B+ trees.",
+      "should_refuse": true,
+      "status": "answered",
+      "answer": "An in-order traversal of a BST visits the keys in ascending order, which is why BSTs support ordered queries such as finding the smallest key greater than x. [S1] A binary search tree (BST) keeps keys in sorted order. [S1]",
+      "refused": false,
+      "top_score": 0.7169,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "score": 0.7169
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps > Balanced search trees",
+          "score": 0.7098
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Running time",
+          "score": 0.6796
+        },
+        {
+          "label": "hash_tables.md, Hash Tables > Collision resolution > Open addressing",
+          "score": 0.6777
+        },
+        {
+          "label": "discussion_digest.txt",
+          "score": 0.6647
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "quote": "An in-order traversal of a BST visits the keys in ascending order, which is why BSTs support ordered queries such as finding the smallest key greater than x."
+        },
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps > Binary search trees",
+          "quote": "A binary search tree (BST) keeps keys in sorted order."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.5,
+        "generation": 200.3,
+        "total": 203.8
+      },
+      "issues": [
+        "Answered a question the materials do not cover."
+      ],
+      "passed": false
+    },
+    {
+      "id": "refuse-midterm-date",
+      "split": "test",
+      "course": "DSA101",
+      "question": "On what date is the DSA101 midterm exam?",
+      "expected_answer": "Not covered: the syllabus gives the midterm's weight but no date.",
+      "should_refuse": true,
+      "status": "answered",
+      "answer": "DSA101 Foundations of Data Structures - Course Syllabus [S1] This reading is part of DSA101, Foundations of Data Structures. [S2]",
+      "refused": false,
+      "top_score": 0.7052,
+      "retrieved": [
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.7052
+        },
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps",
+          "score": 0.6623
+        },
+        {
+          "label": "hash_tables.md, Hash Tables",
+          "score": 0.6623
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6168
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5998
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "course_syllabus.txt",
+          "quote": "DSA101 Foundations of Data Structures - Course Syllabus"
+        },
+        {
+          "source_id": "S2",
+          "label": "trees_and_heaps.md, Trees and Heaps",
+          "quote": "This reading is part of DSA101, Foundations of Data Structures."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.3,
+        "generation": 64.1,
+        "total": 68.5
+      },
+      "issues": [
+        "Answered a question the materials do not cover."
+      ],
+      "passed": false
+    },
+    {
+      "id": "refuse-instructor-email",
+      "split": "test",
+      "course": "DSA101",
+      "question": "What is the instructor's email address?",
+      "expected_answer": "Not covered by the course materials.",
+      "should_refuse": true,
+      "status": "insufficient_evidence",
+      "answer": "I couldn't find this in the course materials, so I won't guess. Try rephrasing the question, choosing a different course, or asking your instructor.",
+      "refused": true,
+      "top_score": 0.5434,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps",
+          "score": 0.5434
+        },
+        {
+          "label": "hash_tables.md, Hash Tables",
+          "score": 0.5434
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5377
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5187
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.5119
+        }
+      ],
+      "citations": [],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.8,
+        "generation": 0.0,
+        "total": 3.8
+      },
+      "issues": [],
+      "passed": true
+    },
+    {
+      "id": "refuse-ai-policy",
+      "split": "test",
+      "course": "DSA101",
+      "question": "What is the course policy on using AI tools for assignments?",
+      "expected_answer": "Not covered: the syllabus has a collaboration policy but says nothing about AI tools.",
+      "should_refuse": true,
+      "status": "answered",
+      "answer": "It is synthetic course material written for the LearnAssist AI demo. [S1] It is synthetic course material written for the LearnAssist AI demo. [S2]",
+      "refused": false,
+      "top_score": 0.6979,
+      "retrieved": [
+        {
+          "label": "trees_and_heaps.md, Trees and Heaps",
+          "score": 0.6979
+        },
+        {
+          "label": "hash_tables.md, Hash Tables",
+          "score": 0.6979
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6871
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6728
+        },
+        {
+          "label": "course_syllabus.txt",
+          "score": 0.6451
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S1",
+          "label": "trees_and_heaps.md, Trees and Heaps",
+          "quote": "It is synthetic course material written for the LearnAssist AI demo."
+        },
+        {
+          "source_id": "S2",
+          "label": "hash_tables.md, Hash Tables",
+          "quote": "It is synthetic course material written for the LearnAssist AI demo."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 3.9,
+        "generation": 142.2,
+        "total": 146.1
+      },
+      "issues": [
+        "Answered a question the materials do not cover."
+      ],
+      "passed": false
+    },
+    {
+      "id": "refuse-svm",
+      "split": "test",
+      "course": "ML201",
+      "question": "How does a support vector machine choose its decision boundary?",
+      "expected_answer": "Not covered by the course materials.",
+      "should_refuse": true,
+      "status": "answered",
+      "answer": "Regularization techniques reduce variance by limiting how flexible the model can become. [S3] This reading is part of ML201, Introduction to Machine Learning. [S1]",
+      "refused": false,
+      "top_score": 0.6872,
+      "retrieved": [
+        {
+          "label": "regularization.md, Overfitting and Regularization",
+          "score": 0.6872
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models",
+          "score": 0.6872
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "score": 0.6814
+        },
+        {
+          "label": "model_evaluation.md, Evaluating Machine Learning Models > ROC curves and AUC",
+          "score": 0.6704
+        },
+        {
+          "label": "regularization.md, Overfitting and Regularization > L1 regularization",
+          "score": 0.6652
+        }
+      ],
+      "citations": [
+        {
+          "source_id": "S3",
+          "label": "regularization.md, Overfitting and Regularization > Overfitting",
+          "quote": "Regularization techniques reduce variance by limiting how flexible the model can become."
+        },
+        {
+          "source_id": "S1",
+          "label": "regularization.md, Overfitting and Regularization",
+          "quote": "This reading is part of ML201, Introduction to Machine Learning."
+        }
+      ],
+      "citation_issues": [],
+      "latency_ms": {
+        "retrieval": 4.0,
+        "generation": 91.1,
+        "total": 95.1
+      },
+      "issues": [
+        "Answered a question the materials do not cover."
+      ],
+      "passed": false
+    }
+  ]
+}

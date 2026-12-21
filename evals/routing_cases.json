@@ -1,0 +1,29 @@
+{
+  "description": "Student requests with the tool a reasonable tutor would choose. Written before tuning the router; cases the router gets wrong are kept, not removed.",
+  "cases": [
+    {"message": "Quiz me on hash tables", "tool": "generate_practice_quiz"},
+    {"message": "Help me prepare for the final exam", "tool": "generate_practice_quiz"},
+    {"message": "Give me some hard practice questions about Dijkstra's algorithm", "tool": "generate_practice_quiz", "difficulty": "hard"},
+    {"message": "I have a midterm next week, can you test me on heaps?", "tool": "generate_practice_quiz"},
+    {"message": "Can you test my understanding of regularization?", "tool": "generate_practice_quiz"},
+    {"message": "Make flashcards for the model evaluation reading", "tool": "make_flashcards"},
+    {"message": "I need to memorize the graph algorithm running times", "tool": "make_flashcards"},
+    {"message": "Summarize the reading on regularization", "tool": "summarize_material"},
+    {"message": "Give me an overview of graph traversal", "tool": "summarize_material"},
+    {"message": "What are the main ideas in the hash tables chapter?", "tool": "summarize_material"},
+    {"message": "Explain dropout", "tool": "explain_concept"},
+    {"message": "I don't understand the load factor", "tool": "explain_concept"},
+    {"message": "Help me understand why L1 produces sparse weights", "tool": "explain_concept"},
+    {"message": "I keep mixing up precision and recall", "tool": "explain_concept"},
+    {"message": "What's the intuition behind momentum?", "tool": "explain_concept"},
+    {"message": "What is the late work policy?", "tool": "answer_question"},
+    {"message": "How does BFS differ from DFS?", "tool": "answer_question"},
+    {"message": "What's on the final exam?", "tool": "answer_question"},
+    {"message": "When are office hours?", "tool": "answer_question"},
+    {"message": "Which algorithm handles negative edge weights?", "tool": "answer_question"},
+    {"message": "Is the final exam cumulative?", "tool": "answer_question"},
+    {"message": "What does AUC measure?", "tool": "answer_question"},
+    {"message": "Easy quiz on binary search trees please", "tool": "generate_practice_quiz", "difficulty": "easy"},
+    {"message": "Can you break down how Adam works?", "tool": "explain_concept"}
+  ]
+}

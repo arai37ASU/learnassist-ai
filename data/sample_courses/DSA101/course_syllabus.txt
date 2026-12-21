@@ -1,0 +1,31 @@
+DSA101 Foundations of Data Structures - Course Syllabus
+
+This syllabus is fictional and was written for the LearnAssist AI demo. It does not describe a real course.
+
+Course description
+
+DSA101 introduces the data structures and algorithms that underpin everyday software: arrays, hash tables, search trees, heaps and graphs. Students implement each structure in Python, analyze its running time, and learn to choose between structures for a given problem.
+
+Grading
+
+Programming assignments count for 40 percent of the final grade. The midterm exam counts for 20 percent. The final exam counts for 25 percent. Weekly online quizzes count for 10 percent, and participation in discussion sections counts for 5 percent.
+
+Late work policy
+
+Programming assignments submitted late lose 10 percent of the available points for each day they are late, up to three days. Work submitted more than three days late is not accepted. Every student has two grace days per semester that waive the late penalty for one day each; grace days are applied automatically to the first late submissions.
+
+Exams
+
+The final exam is cumulative and covers every topic from the semester. Students may bring one double-sided page of handwritten notes to each exam. Calculators and laptops are not permitted during exams.
+
+Office hours
+
+The teaching team holds office hours on Tuesdays and Thursdays from 2 pm to 4 pm in the virtual lab. Additional sessions are added during the week before each exam.
+
+Collaboration policy
+
+Students are encouraged to discuss concepts and approaches with classmates. All submitted code must be written individually. Copying code from another student or from the internet, or sharing your own solution code, is a violation of the academic integrity policy.
+
+Topics by week
+
+Weeks 1 and 2 cover arrays, dynamic arrays and amortized analysis. Weeks 3 and 4 cover hash tables. Weeks 5 through 7 cover binary search trees, balanced trees and heaps. Weeks 8 through 11 cover graph representations, graph traversal and shortest paths. The remaining weeks cover sorting and a review of the whole course.
