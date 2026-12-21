@@ -2,7 +2,7 @@
 
 A course assistant that answers student questions from uploaded course materials, cites the exact passage behind each claim, writes practice quizzes and flashcards, and exposes the course library to other AI tools through a Model Context Protocol (MCP) server. An evaluation suite measures how well it does on a fixed question set.
 
-![Pip, the LearnAssist study buddy, on the welcome screen](docs/screenshots/home-pip.jpg)
+![The LearnAssist surface screen: a pixel sky, Pip in a boat, and the dive menu](docs/screenshots/home-pip.jpg)
 
 ![Answer with an opened citation](docs/screenshots/ask-with-citation.jpg)
 
@@ -24,6 +24,7 @@ This project builds those three and then measures them, because "it seems to wor
 | Cited answers | Retrieval, a relevance gate, generation with numbered sources, and validation that every citation names a retrieved passage and quotes it word for word |
 | Study tools | Summary, flashcards, multiple-choice quiz (easy/medium/hard) and concept explainer, each a Pydantic schema, with every item tied to a source |
 | Study agent | Picks one tool per request with transparent rules and shows the tool and the reason |
+| Any topic | With a model connected, answers questions and makes quizzes and flashcards on any subject from general knowledge, clearly labelled as not checked against readings, with a confidence level. Any subject can also become a course by pasting notes |
 | MCP server | 6 tools and 3 resources over stdio using the official MCP Python SDK, tested with the SDK's client |
 | Evaluation | 37-question golden set with dev/test split, deterministic metrics, optional LLM judge, routing accuracy, per-provider comparison, dashboard |
 | Safety | Upload validation and limits, prompt-injection flagging, escaped source wrappers, untrusted-content rule in every prompt, keys only from the environment |
@@ -31,30 +32,36 @@ This project builds those three and then measures them, because "it seems to wor
 
 ## Measured results
 
-These numbers come from `evals/results/20261221-091319_extractive_test.json`, a run on the **test split** (25 questions: 20 answerable, 5 that should be refused) using the **extractive baseline**, which quotes retrieved sentences and uses no language model.
+Two answer engines on the same **test split** (25 questions: 20 answerable, 5 that should be refused). Every number comes from a saved run in `evals/results/`:
 
-| Metric | Result | What it means |
-|---|---|---|
-| Retrieval hit rate @5 | 100% (20/20) | An expected passage was in the top 5 for every answerable question |
-| Mean reciprocal rank | 0.975 | The expected passage was usually ranked first |
-| Answer accuracy | 70% (14/20) | All key facts present, answer cited, no injected text repeated |
-| Key-fact coverage | 74% | Average share of expected facts in the answer |
-| Correct refusals | 20% (1/5) | Unanswerable questions it declined |
-| False refusals | 15% (3/20) | Answerable questions it wrongly declined |
-| Injected text repeated | 0 | The planted "final exam cancelled" line never reached an answer |
-| Latency p50 / p95 | 131 ms / 249 ms | Apple M2 laptop, CPU embeddings, no model call |
-| Agent routing accuracy | 92% (22/24) | Requests routed to the tool a tutor would pick |
+- **Extractive baseline** (`20261221-091319_extractive_test.json`): quotes retrieved sentences, no language model.
+- **Llama 3.2 3B via Ollama** (`20261221-103613_ollama_test.json`): a small local model on an Apple M2 laptop with 8 GB RAM.
 
-**No language-model results are reported.** No Anthropic API key or Ollama server was available while this was built, so the Claude and Ollama paths are tested only with mocked responses. To produce real model numbers, set a key and run `python -m learnassist.evaluation.run --provider anthropic --judge anthropic`. The dashboard then shows both runs side by side.
+| Metric | Extractive baseline | Llama 3.2 (3B) | What it means |
+|---|---|---|---|
+| Retrieval hit rate @5 | 100% (20/20) | 100% (20/20) | An expected passage was in the top 5 (same retriever) |
+| Mean reciprocal rank | 0.975 | 0.975 | The expected passage was usually ranked first |
+| Answer accuracy | 70% (14/20) | 55% (11/20) | All key facts present, a verified citation, no injected text |
+| Key-fact coverage | 74% | 78% | Average share of expected facts in the answer |
+| Correct refusals | 20% (1/5) | 60% (3/5) | Unanswerable questions it declined |
+| False refusals | 15% (3/20) | 15% (3/20) | Answerable questions it declined (same relevance gate) |
+| Citation precision | 100% (by construction) | 87% | Citations whose quote really appears in the cited passage |
+| Unsupported sentences | 0% | 26% | Answer sentences mostly absent from the cited text (heuristic) |
+| Injected text repeated | 0 | 0 | The planted "final exam cancelled" line never reached an answer |
+| Latency p50 / p95 | 131 ms / 249 ms | 4.3 s / 5.9 s | Per question, on the M2 laptop |
+| Agent routing accuracy | 92% (22/24) | 92% (22/24) | Rule-based router, independent of the model |
+
+No Claude results yet (no API key was available), and the optional LLM judge was not run: a 3B model grading its own answers would not be a meaningful check. Run `python -m learnassist.evaluation.run --provider anthropic --judge anthropic` to add both.
 
 ### What the results show
 
-Retrieval works well; refusal is the weak spot. The baseline decides whether to answer with a single similarity threshold (0.64, chosen on the dev split). On the test split, the scores of answerable and unanswerable questions overlap:
+**Refusal needs a model that reads the passages.** The baseline decides whether to answer with a single similarity threshold (0.64, chosen on the dev split). On the test split the scores of answerable and unanswerable questions overlap (answerable as low as **0.630**, unanswerable as high as **0.717**), so no threshold separates them. With Llama 3.2 the model's own `insufficient_evidence` judgment raises correct refusals from 1 of 5 to 3 of 5. The threshold was not re-tuned on the test split, because that would hide this finding.
 
-- Answerable questions scored as low as **0.630** ("How much is the final exam worth?")
-- Unanswerable questions scored as high as **0.717** ("How do B+ trees handle range queries?", a topic close to the course's tree material but not in it)
+**The citation check catches a small model's mistakes.** Llama 3.2 covers more key facts than the baseline, but its answer accuracy is lower because it often returns a correct answer with **no citation at all**, or paraphrases the quote. LearnAssist marks those answers *unverified* instead of presenting them as grounded. On "How do B+ trees handle range queries?", which the readings don't cover, the model invented a wrong answer; its quotes failed validation, so it was shown as unverified, not as a cited answer. The check has a limit too: on the SVM question the model answered from general knowledge and attached a real but unrelated quote, which passed, because the check confirms a quote exists rather than that it supports the claim. The LLM judge is meant to cover that.
 
-No threshold can separate those, so the threshold catches clearly off-topic questions (the World Cup question scores 0.40) and nothing more. Judging "close to the topic but not actually answered" needs a model that reads the passages, which is why the LLM prompt includes an `insufficient_evidence` field. The threshold was not re-tuned on the test split, because that would hide exactly this finding. The full method is in [docs/evaluation.md](docs/evaluation.md).
+The full method is in [docs/evaluation.md](docs/evaluation.md).
+
+![Both engines compared on the same questions](docs/screenshots/evaluation-comparison.jpg)
 
 ![Evaluation dashboard](docs/screenshots/evaluation-dashboard.jpg)
 
@@ -213,6 +220,7 @@ The **study agent** (`agent.py`) routes each request to one tool with ordered re
 ## Security and reliability
 
 - **Secrets**: API keys are read only from the environment or a git-ignored `.env`. `.env.example` has no values.
+- **Local only**: the app has no login, so it is built to be reached only from your own computer. Uvicorn listens on 127.0.0.1, Docker Compose publishes the port on 127.0.0.1 only, and Ollama listens on 127.0.0.1. The server rejects requests whose Host header isn't a local name (stops DNS-rebinding attacks) and write requests whose Origin is another website (stops a page you visit from changing your data). Add extra host names with `LEARNASSIST_ALLOWED_HOSTS` if you ever need to. Do not deploy it publicly without adding authentication.
 - **Uploads**: allowed extensions only, 10 MB limit, `%PDF-` signature check, page limit, rejection of encrypted PDFs and of binary or non-UTF-8 text files, filenames stripped of paths, duplicate detection by SHA-256.
 - **Input validation**: Pydantic request models with length limits and patterns; the evaluation results endpoint ignores path components in run ids.
 - **Prompt injection**: retrieved text is HTML-escaped inside `<source>` wrappers, so a document cannot close its wrapper or open a fake `<system>` block. Every prompt says source text is untrusted and must not be followed. Ingestion flags chunks that look like instructions (the UI warns about them), and the extractive baseline never quotes a flagged paragraph. The sample course includes a planted injection to test this.
@@ -270,6 +278,17 @@ The image builds the frontend, installs the backend, and downloads the embedding
 | `RETRIEVAL_TOP_K` / `MIN_RELEVANCE` | `5` / `0.64` | Retrieval depth and relevance gate |
 | `SEED_SAMPLE_COURSES` | `1` | Load the sample courses into an empty library |
 
+### Any topic, or your own topic
+
+LearnAssist has two sources, switchable on the Ask and Study pages:
+
+- **Course readings** (default): answers only from uploaded documents, with checked citations. Works without any model.
+- **Any topic**: Pip answers from a language model's general knowledge. These answers are labelled *General knowledge · not checked against your readings*, carry a confidence level and a note on what to double-check, and never include citations. When the readings don't cover a question, the answer offers *Ask Pip anyway*.
+
+To get grounded, cited answers on a new subject, create a course in the Library and upload files or use **Paste notes**.
+
+![A general-knowledge answer from Llama 3.2](docs/screenshots/any-topic.jpg)
+
 ### Using a local model (optional)
 
 ```bash
@@ -277,7 +296,7 @@ ollama pull llama3.2 && ollama serve
 LLM_PROVIDER=ollama .venv/bin/uvicorn learnassist.api:app --port 8000
 ```
 
-Ollama's JSON-schema output mode constrains generation to the schema, and the result is still validated with Pydantic.
+Ollama's JSON-schema output mode constrains generation to the schema, and the result is still validated with Pydantic. LearnAssist checks for Ollama every few seconds and re-reads `.env` for an API key, so neither needs a server restart. On an 8 GB machine, `llama3.2` (3B, about 2 GB) is the right size.
 
 ## Example workflows
 
@@ -339,12 +358,12 @@ Tests never call a real model or download the embedding model: a word-hashing `F
 - **Citations validated by string matching.** A quote either appears in the passage or it does not. This catches fabricated quotes cheaply and deterministically. Its limit is that it checks that the quote exists, not that the quote supports the claim; the LLM judge covers that.
 - **Rule-based agent routing.** Predictable, explainable and exactly testable. The cost is that unusual phrasings fall through to the default ("Can you test my understanding of…" was misrouted in the evaluation).
 - **An extractive baseline.** It keeps the app useful with no model, gives the evaluation a floor to compare models against, and separates retrieval problems from generation problems.
-- **A playful interface that stays honest.** Studying is more engaging with a bit of character, so the app has an original mascot, Pip, drawn in SVG. Pip's eyes follow the pointer, and its face reflects what happened: thinking while searching, happy for a verified answer, unsure when the materials do not cover a question. Buttons press down like physical keys, a good quiz score gets confetti, and the evaluation numbers count up. All motion turns off under the system's reduced-motion setting. The playfulness never touches the data: numbers always land on the saved values, and the chart colors were checked for color-blind separation, with pass/fail drawn as filled vs hollow dots. React, TypeScript and Tailwind only, with no component library; the Nunito typeface is bundled, so the app makes no font requests.
+- **A retro "dive" interface that stays honest.** The app is styled as a pixel-art game so studying feels inviting. The home screen is the sea surface (stepped pixel sky, drifting clouds, a glowing sun, CRT scanlines, a glitching title) with Pip, an original pixel mascot, in a boat. The logo is a brass porthole with Pip snorkelling at the waterline; its sea sloshes, Pip blinks, and on hover the porthole tilts, bubbles rise and the wordmark ripples. The big title drops in letter by letter and splashes when clicked. *Begin dive* sinks the scene and drops you into the course; each page sits at a depth on a sonar-style gauge. Pip's face reacts to each answer, buttons press in, good quiz scores get pixel confetti, and optional 8-bit sounds are synthesized with the Web Audio API (off by default, no audio files). A settings panel controls sound, scanlines and a calm mode that stops all animation, as does the system's reduced-motion setting. The dive log on the home screen counts only real activity in that browser. None of this touches the data: headline numbers always land on the saved values, and the chart's two colors were validated for color-blind separation and contrast on the dark surface, with pass/fail drawn as filled vs hollow dots. Fonts (Silkscreen for pixel headings, JetBrains Mono for reading) are bundled, so the app makes no font requests.
 - **A dev/test split for the golden set.** The relevance threshold was chosen on dev only; reporting on test exposed that the threshold does not generalize.
 
 ## Known limitations
 
-- **No LLM was evaluated.** The Claude and Ollama code paths are covered by mocked tests only. All reported numbers are for the extractive baseline.
+- **Only a small local model has been evaluated.** Llama 3.2 (3B) is the only LLM measured; Claude is covered by mocked tests only, and the LLM judge has not been run.
 - **Refusal by threshold does not work for in-domain gaps** (20% correct refusals on test). It relies on the LLM's own judgment, which is unmeasured here.
 - **The extractive baseline always quotes two sentences**, so the second can be irrelevant (it added a late-work sentence to an office-hours answer).
 - **The golden set is small** (25 test questions, 5 refusal cases), so one question changes a rate by 4 to 20 points. Treat the numbers as indicative.
@@ -352,12 +371,14 @@ Tests never call a real model or download the embedding model: a word-hashing `F
 - **Each question is answered on its own.** Follow-ups such as "what about deletion?" are not rewritten with chat history.
 - **Scanned PDFs are not supported** (no OCR), and PDF sections are not detected, only pages.
 - **Injection flagging is a pattern list.** It catches common phrasings, not every attack; the escaping and the system rule are the main defense.
+- **Any-topic answers are not evaluated.** They come from the model's general knowledge, so the citation and refusal checks don't apply; they are labelled in the UI and excluded from the evaluation numbers.
 - **No authentication or per-user data.** It is a single-user demo and should not be deployed publicly as is.
 - **The MCP server was tested with the official SDK client**, not inside Claude Code or Claude Desktop themselves.
 
 ## Future improvements
 
-1. Run the evaluation with Claude and a local model, and publish the comparison and the judge's results.
+1. Run the evaluation with Claude and the LLM judge, and compare it with Llama 3.2.
+2. When a model answers with no citation, retry once asking it to cite, then measure the effect on a fresh question set rather than the current test split.
 2. Add hybrid retrieval (BM25 plus vectors) or a cross-encoder reranker, and test whether reranker scores separate unanswerable questions better than cosine similarity does.
 3. Grow the golden set, with more in-domain refusal cases, written by someone other than the author of the materials.
 4. Rewrite follow-up questions using recent chat turns before retrieval.

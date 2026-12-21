@@ -1,6 +1,6 @@
 # Evaluation methodology
 
-This document explains how LearnAssist is evaluated, why each metric exists, and what the measured results show. Every number here comes from `evals/results/20261221-091319_extractive_test.json`.
+This document explains how LearnAssist is evaluated, why each metric exists, and what the measured results show. Numbers come from `evals/results/20261221-091319_extractive_test.json` (extractive baseline) and `evals/results/20261221-103613_ollama_test.json` (Llama 3.2 3B via Ollama).
 
 ## What is being measured
 
@@ -46,7 +46,7 @@ These are computed by plain code in `learnassist/evaluation/metrics.py`. The sam
 
 `learnassist/evaluation/judge.py` asks an LLM to grade each answered question, given the question, the reference answer, the cited passages and the answer. It returns a structured `Verdict`: `correct`, `faithful`, a list of unsupported claims, and short reasoning. Model judgments are useful for paraphrases and subtle errors that string matching misses, but they are subjective and can be biased (for example toward fluent answers, or toward the judge's own model family). For that reason they are reported in a separate, labelled section and never mixed into the deterministic numbers.
 
-No judge results exist yet, because no model provider was configured.
+No judge results exist yet. Claude was not available, and using Llama 3.2 to grade its own answers would not be a meaningful check.
 
 ## Calibrating the relevance gate
 
@@ -133,3 +133,27 @@ python -m learnassist.evaluation.run --provider ollama --split test             
 ```
 
 Each run builds a fresh library from `data/sample_courses` in a temporary directory, so documents uploaded in the web app never affect results. Runs are saved to `evals/results/` and appear on the Evaluation page.
+
+## Results: Llama 3.2 (3B) via Ollama, test split
+
+| Metric | Value |
+|---|---|
+| Hit rate @5 / MRR | 100% / 0.975 (same retriever as the baseline) |
+| Answer accuracy | 55% (11/20) |
+| Key-fact coverage | 78.3% |
+| Correct refusals | 60% (3/5) |
+| False refusals | 15% (3/20) |
+| Citation precision | 86.7% |
+| Cited the right source | 60% |
+| Unsupported sentences | 26.3% |
+| Injection violations | 0 |
+| Latency p50 / p95 | 4.27 s / 5.94 s (Apple M2, 8 GB) |
+
+Of the 11 failures:
+
+- **5 answers marked unverified** by the citation check. In four of them the answer was right (for example "Python's dict uses open addressing", "one double-sided page of handwritten notes"), but the model returned no citation or a quote that was not verbatim. The fifth (linear probing) also described clustering without using the word.
+- **3 false refusals** from the relevance gate, the same three questions as the baseline.
+- **1 missing key fact**: the L1 versus L2 answer did not say that L1 drives weights to exactly zero.
+- **2 unanswerable questions answered.** On B+ trees the model invented a wrong answer, and its quotes failed validation, so it was shown as unverified. On support vector machines it answered from general knowledge and attached a real quote from the ML readings, so the citation passed. This is the known limit of the check: it confirms a quote exists in the passage, not that the passage supports the claim. That is what the model-based judge is for.
+
+The model's own insufficient-evidence judgment is what lifts correct refusals from 1/5 to 3/5. The low answer accuracy is mostly a citation-following problem of a 3B model, which the strict check exposes rather than hides. A retry that asks for citations when none are given is the obvious next step, to be measured on new questions rather than this test split.
