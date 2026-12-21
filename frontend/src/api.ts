@@ -219,6 +219,7 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 export const api = {
+  config: () => request<{ demo: boolean; repo_url: string | null }>("/api/config"),
   providers: () => request<{ default: string; providers: ProviderInfo[] }>("/api/providers"),
   courses: () => request<Course[]>("/api/courses"),
   createCourse: (code: string, title: string, description: string) => request<Course>("/api/courses", json("POST", { code, title, description })),

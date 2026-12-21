@@ -21,10 +21,23 @@ function Command({ text }: { text: string }) {
 
 // Shown wherever a feature needs a language model and none is running yet.
 export function ModelSetup({ compact = false }: { compact?: boolean }) {
-  const { providers, refreshProviders, selectProvider } = useApp();
+  const { providers, refreshProviders, selectProvider, demo, repoUrl } = useApp();
   const [checking, setChecking] = useState(false);
   const ready = providers.find((p) => p.available && p.generates_study_tools);
   const ollama = providers.find((p) => p.name === "ollama");
+
+  if (demo) {
+    return (
+      <div className="border-3 border-pink/70 bg-[#2a0f22] p-4 text-sm shadow-[4px_4px_0_#050d1c]">
+        <p className="font-pixel text-[13px] text-pink uppercase">Off in the public demo</p>
+        <p className="mt-1 text-[#ffd0e0]">
+          This feature uses a language model, which this free demo doesn't run. On a laptop, LearnAssist runs it locally with Ollama:
+          any-topic answers, quizzes, flashcards and explanations. Try asking about the sample courses here instead.
+        </p>
+        {repoUrl && <a href={repoUrl} target="_blank" rel="noreferrer" className="font-pixel mt-3 inline-block text-[11px] text-cyan uppercase underline">See the code and setup on GitHub ↗</a>}
+      </div>
+    );
+  }
 
   if (ready) {
     return (

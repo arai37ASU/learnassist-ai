@@ -158,7 +158,19 @@ class ProviderRegistry:
             if key == "ANTHROPIC_API_KEY" and value and not os.environ.get(key):
                 os.environ[key] = value
 
+    DEMO_NOTE = "Not available in the public demo. Run LearnAssist locally to use a model."
+
     def status(self) -> list[dict]:
+        if self.settings.demo_mode:
+            # The public demo never calls a model: no one can spend credits through it.
+            return [
+                {"name": self.EXTRACTIVE, "label": "Extractive baseline (no LLM)", "available": True, "model": None,
+                 "generates_study_tools": False, "note": "The public demo answers by quoting the course readings."},
+                {"name": "anthropic", "label": "Claude (Anthropic API)", "available": False,
+                 "model": None, "generates_study_tools": True, "note": self.DEMO_NOTE},
+                {"name": "ollama", "label": "Local model (Ollama)", "available": False,
+                 "model": None, "generates_study_tools": True, "note": self.DEMO_NOTE},
+            ]
         self._refresh_env()
         anthropic_ready = bool(os.environ.get("ANTHROPIC_API_KEY")) or "anthropic" in self._cache
         return [
@@ -180,6 +192,9 @@ class ProviderRegistry:
         return wanted if wanted in available else self.EXTRACTIVE
 
     def get(self, name: str) -> Provider:
+        if self.settings.demo_mode:
+            raise ProviderUnavailable("The public demo has no language model, so this feature is off here. "
+                                      "Run LearnAssist locally with Ollama to use it.")
         if name == self.EXTRACTIVE:
             raise ProviderUnavailable("This needs a language model. Start Ollama or add a Claude API key; "
                                       "Settings shows how. No restart needed.")

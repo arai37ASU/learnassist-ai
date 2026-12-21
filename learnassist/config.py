@@ -31,6 +31,9 @@ class Settings:
     # Chosen on the dev split of the golden set; see docs/evaluation.md.
     min_relevance: float = field(default_factory=lambda: _float("MIN_RELEVANCE", 0.64))
     llm_timeout_seconds: float = field(default_factory=lambda: _float("LLM_TIMEOUT_SECONDS", 60))
+    # Public read-only demo: no uploads or deletes, no language models, rate-limited questions.
+    demo_mode: bool = field(default_factory=lambda: os.environ.get("DEMO_MODE", "0") == "1")
+    repo_url: str = field(default_factory=lambda: os.environ.get("LEARNASSIST_REPO_URL", ""))
     # Re-read for API keys while the app runs, so adding a key needs no restart. Tests set this to None.
     env_file: Path | None = PROJECT_ROOT / ".env"
 

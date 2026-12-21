@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { go, PAGES, SettingsControls, useApp, type PageId } from "../App";
+import { DemoBanner, go, PAGES, SettingsControls, useApp, type PageId } from "../App";
 import { HeroTitle } from "../components/Logo";
 import { SurfaceScene } from "../components/Scene";
 import { cx, Icon, Notice } from "../components/ui";
@@ -30,6 +30,7 @@ export default function HomePage({ loadError }: { loadError: string | null }) {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#071225]">
+      <DemoBanner />
       <div className={cx("relative", sinking && "sinking")}>
         <SurfaceScene className="h-[62vh] min-h-[440px]">
           <div className="flex items-start justify-between p-4 sm:p-5">

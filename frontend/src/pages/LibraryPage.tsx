@@ -19,7 +19,7 @@ function checkFile(file: File): string | null {
 type Message = { tone: "danger" | "info"; text: string };
 
 export default function LibraryPage() {
-  const { course, courses, refreshCourses, selectCourse } = useApp();
+  const { course, courses, refreshCourses, selectCourse, demo } = useApp();
   const [documents, setDocuments] = useState<DocumentInfo[] | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -77,6 +77,11 @@ export default function LibraryPage() {
         <div className="min-w-0 space-y-5">
           {course ? (
             <>
+              {demo ? (
+                <Notice tone="info" title="Read-only public demo">
+                  Uploading files, pasting notes and deleting readings are turned off here. You can still open any reading below to see the passages the assistant uses.
+                </Notice>
+              ) : (
               <div
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
@@ -96,8 +101,9 @@ export default function LibraryPage() {
                 <Button variant="secondary" onClick={() => fileInput.current?.click()} disabled={Boolean(uploading)}><Icon name="plus" />Choose files</Button>
                 <input ref={fileInput} type="file" multiple accept={ALLOWED_EXTENSIONS.join(",")} className="sr-only" onChange={(e) => upload(e.target.files)} aria-label="Choose files to upload" />
               </div>
+              )}
 
-              <PasteNotes courseCode={course.code} onAdd={async (title, text) => {
+              {!demo && <PasteNotes courseCode={course.code} onAdd={async (title, text) => {
                 try {
                   const doc = await api.addNotes(course.id, title, text);
                   setMessages([{ tone: "info", text: `${doc.filename} added: ${doc.chunk_count} passages. Ask about it on the Ask page.` }]);
@@ -108,7 +114,7 @@ export default function LibraryPage() {
                   setMessages([{ tone: "danger", text: (e as Error).message }]);
                   return false;
                 }
-              }} />
+              }} />}
 
               {messages.map((m, i) => <Notice key={i} tone={m.tone}>{m.text}</Notice>)}
 
@@ -137,9 +143,9 @@ export default function LibraryPage() {
                         ) : (
                           <span className="hidden items-center gap-1 text-xs text-ok sm:flex"><Icon name="checkCircle" className="h-3.5 w-3.5" />Clean</span>
                         )}
-                        <button type="button" onClick={() => remove(doc)} className="rounded-lg p-2 text-faint transition hover:bg-danger-soft hover:text-danger" aria-label={`Remove ${doc.filename}`}>
+                        {!demo && <button type="button" onClick={() => remove(doc)} className="rounded-lg p-2 text-faint transition hover:bg-danger-soft hover:text-danger" aria-label={`Remove ${doc.filename}`}>
                           <Icon name="trash" />
-                        </button>
+                        </button>}
                       </li>
                     ))}
                   </ul>
@@ -171,7 +177,7 @@ export default function LibraryPage() {
               ))}
             </ul>
           </Card>
-          <NewCourse />
+          {!demo && <NewCourse />}
         </aside>
       </div>
     </>

@@ -257,13 +257,17 @@ Or build the frontend once and let FastAPI serve everything at http://localhost:
 cd frontend && npm install && npm run build
 ```
 
+### Public demo
+
+A read-only version can run as a free Hugging Face Space: visitors can ask about the sample courses and inspect citations, while uploads, deletes and AI-model features are switched off and questions are rate-limited. Setup steps: [docs/deploy.md](docs/deploy.md).
+
 ### With Docker
 
 ```bash
 docker compose up --build
 ```
 
-The image builds the frontend, installs the backend, and downloads the embedding model at build time. Data lives in the `learnassist-data` volume. An Ollama server on the host is reachable through `host.docker.internal`. *The Compose file validates (`docker compose config`), but the image build was not run while writing this, because the Docker daemon was not available.*
+The image builds the frontend, installs the backend, and downloads the embedding model at build time. Data lives in the `learnassist-data` volume. An Ollama server on the host is reachable through `host.docker.internal`. The image was built and run with Docker 29 and checked end to end (seeding, cited answers, demo-mode restrictions, non-root user).
 
 ### Environment variables
 
@@ -330,7 +334,7 @@ A test checks that every golden evidence phrase still exists in the sample docum
 ## Testing
 
 ```bash
-.venv/bin/pytest -q          # 108 passed
+.venv/bin/pytest -q          # 124 passed
 .venv/bin/ruff check .
 cd frontend && npm run build # type-check and build
 ```

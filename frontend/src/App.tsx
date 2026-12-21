@@ -20,6 +20,8 @@ interface AppState {
   provider: ProviderInfo | null;
   selectProvider: (name: string) => void;
   refreshProviders: () => Promise<void>;
+  demo: boolean;
+  repoUrl: string | null;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -55,6 +57,8 @@ export default function App() {
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
   const [providerName, setProviderName] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [config, setConfig] = useState<{ demo: boolean; repo_url: string | null }>({ demo: false, repo_url: null });
+  useEffect(() => { api.config().then(setConfig).catch(() => {}); }, []);
 
   useEffect(() => {
     const onHash = () => { setPage(currentPage()); window.scrollTo(0, 0); };
@@ -87,10 +91,10 @@ export default function App() {
   // Keep checking for a model while none is available, so starting Ollama needs no reload.
   const hasModel = providers.some((p) => p.available && p.generates_study_tools);
   useEffect(() => {
-    if (hasModel) return;
+    if (hasModel || config.demo) return;
     const id = window.setInterval(() => { refreshProviders().catch(() => {}); }, 6000);
     return () => window.clearInterval(id);
-  }, [hasModel, refreshProviders]);
+  }, [hasModel, refreshProviders, config.demo]);
 
   const selectCourse = (id: number) => {
     setCourseId(id);
@@ -106,6 +110,8 @@ export default function App() {
     provider: providers.find((p) => p.name === providerName) ?? null,
     selectProvider: setProviderName,
     refreshProviders,
+    demo: config.demo,
+    repoUrl: config.repo_url,
   };
 
   return (
@@ -114,6 +120,7 @@ export default function App() {
         <HomePage loadError={loadError} />
       ) : (
         <div className="relative min-h-screen">
+          <DemoBanner />
           <Bubbles />
           <TopBar page={page} />
           <DepthGauge page={page} />
@@ -129,6 +136,22 @@ export default function App() {
         </div>
       )}
     </AppContext.Provider>
+  );
+}
+
+// A thin strip that tells visitors they are looking at the read-only public demo.
+export function DemoBanner() {
+  const { demo, repoUrl } = useApp();
+  if (!demo) return null;
+  return (
+    <div className="font-pixel relative z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b-2 border-pink bg-[#2a0f22] px-4 py-1.5 text-center text-[10.5px] tracking-[0.12em] text-[#ffd0e0] uppercase">
+      <span>Public demo · read-only · answers quote the readings, no AI model</span>
+      {repoUrl && (
+        <a href={repoUrl} target="_blank" rel="noreferrer" className="text-cyan underline decoration-dotted hover:text-white">
+          Full version on GitHub ↗
+        </a>
+      )}
+    </div>
   );
 }
 
