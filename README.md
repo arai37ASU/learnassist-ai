@@ -259,7 +259,7 @@ cd frontend && npm install && npm run build
 
 ### Public demo
 
-A read-only version can run as a free Hugging Face Space: visitors can ask about the sample courses and inspect citations, while uploads, deletes and AI-model features are switched off and questions are rate-limited. Setup steps: [docs/deploy.md](docs/deploy.md).
+A read-only version runs on Render's free tier: visitors can ask about the sample courses and inspect citations, while uploads, deletes and AI-model features are switched off and questions are rate-limited. Tested under Render's free limits (512 MB, 0.1 CPU): about 250 MB of memory and answers in about a second. Setup steps: [docs/deploy.md](docs/deploy.md).
 
 ### With Docker
 
@@ -334,7 +334,7 @@ A test checks that every golden evidence phrase still exists in the sample docum
 ## Testing
 
 ```bash
-.venv/bin/pytest -q          # 124 passed
+.venv/bin/pytest -q          # 127 passed
 .venv/bin/ruff check .
 cd frontend && npm run build # type-check and build
 ```

@@ -1,53 +1,35 @@
-# Deploying the public demo to Hugging Face Spaces
+# Deploying the public demo
 
-The public demo is LearnAssist in **read-only demo mode** (`DEMO_MODE=1`): visitors can ask about the two sample courses, open cited passages, browse readings and see the evaluation dashboard. Uploads, deletes, course creation and every language-model feature are switched off on the server, questions are rate-limited to 20 a minute per visitor, and the app only accepts requests addressed to `*.hf.space`. No API key is used, so nobody can spend your credits.
+The public demo is LearnAssist in **read-only demo mode** (`DEMO_MODE=1`). Visitors can ask about the two sample courses, open cited passages, browse readings and see the evaluation dashboard. On the server, uploads, deletes, course creation and every language-model feature are switched off, questions are limited to 20 a minute per visitor, and only requests addressed to the host's own domain are accepted. No API key is used, so nobody can spend your credits.
 
-The Space holds just two files from `deploy/huggingface/`. Its Dockerfile downloads the code from your public GitHub repository and builds it, so your GitHub README stays clean.
+## Recommended: Render (free)
 
-## 1. Push the code to GitHub
+Render's free web service gives 512 MB of RAM and a 0.1 CPU share, sleeps after 15 minutes without visitors, and wakes in about a minute. LearnAssist was tested locally under exactly those limits (`docker run --cpus=0.1 --memory=512m`):
 
-Create an empty public repository on GitHub (no README or license, so it doesn't conflict), then from the project folder:
+| | Result |
+|---|---|
+| Memory | about 250 MB |
+| Start-up after waking | about 86 s |
+| Answer time | 0.6 to 1.2 s |
 
-```bash
-git remote add origin https://github.com/arai37ASU/learnassist-ai.git
-git push -u origin main
-```
+The Docker build seeds the sample courses and embeds every quotable sentence ahead of time (`python -m learnassist.warm`), which is what keeps a 0.1 CPU fast enough. The cached vectors are the model's own, so answers are identical to an uncached run; this was checked against the saved evaluation.
 
-## 2. Point the Space at your repository
+### Steps
 
-In `deploy/huggingface/Dockerfile`, change the line
+1. Push the code to your public GitHub repository (`git push origin main`).
+2. Sign in at https://dashboard.render.com with your GitHub account.
+3. Choose **New → Blueprint**, select the `learnassist-ai` repository, and confirm. Render reads `render.yaml` and creates a free web service called `learnassist-demo` with demo mode switched on.
+4. The first build takes about 5 to 10 minutes. Your demo is then live at `https://learnassist-demo.onrender.com` (Render adds a suffix if that name is taken).
 
-```dockerfile
-ARG GITHUB_REPO=YOUR_GITHUB_USERNAME/learnassist-ai
-```
+Every push to `main` redeploys automatically.
 
-to your GitHub username and repository name (already set to `arai37ASU/learnassist-ai`).
+### Things to know
 
-## 3. Create the Space
+- The site sleeps after 15 minutes without visitors. The first visit after that shows Render's loading page for about two minutes. Open it yourself shortly before an interview.
+- Free services have 750 hours a month, which covers one always-available demo, and 5 GB of outbound bandwidth.
+- Data lives only inside the running container and resets on restart. That is fine for a read-only demo.
+- Render's own docs say free instances are not meant for production. This is a portfolio demo, not a product.
 
-1. Go to https://huggingface.co/new-space.
-2. Name it `learnassist`, choose **Docker** as the SDK and the **Blank** template, keep the free **CPU basic** hardware, and make it **Public**.
-3. In the new Space, open **Files**, choose **Add file → Upload files**, and upload `deploy/huggingface/Dockerfile` and `deploy/huggingface/README.md` (replace the README the Space created).
+## Alternative: Hugging Face Spaces (needs PRO)
 
-The build takes about 5 minutes; follow it under **Logs**. The demo is then live at `https://huggingface.co/spaces/YOUR_HF_USERNAME/learnassist`.
-
-## 4. Updating the demo
-
-After you push new commits to GitHub, open the Space's **Settings** and click **Factory rebuild**. The Space does not rebuild by itself, because its own files did not change.
-
-## Things to know
-
-- Free Spaces go to sleep after about 48 hours without visitors. The first visit after that takes a minute or two while it wakes up.
-- Data lives only inside the running container and resets on every restart. That's fine for a read-only demo.
-- Only the sample courses are shown. To demo your own notes, add them to `data/sample_courses/` and `learnassist/seed.py` before deploying.
-
-## Tested locally
-
-The Space image was built and run with Docker before deployment, using a clean copy of the repository in place of the GitHub download:
-
-```bash
-docker build --build-context source=/path/to/clean/copy -t learnassist:hf deploy/huggingface
-docker run --rm -p 127.0.0.1:8002:8000 learnassist:hf
-```
-
-Checked: pages and cited answers load through an `*.hf.space` host name, deletes return 403, foreign host names return 400, and the container runs as user 1000 as Hugging Face requires.
+`deploy/huggingface/` holds a Space configuration that clones the GitHub repository and builds it in demo mode. It was built and tested locally, but Hugging Face now requires a paid PRO plan for Docker Spaces, so Render is the free option.

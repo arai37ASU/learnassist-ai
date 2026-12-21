@@ -52,6 +52,9 @@ class RetrievedChunk:
 class CourseLibrary:
     def __init__(self, settings: Settings, embedder: ModuleType | object = embeddings):
         self.settings = settings
+        # The real model gets a disk cache in the data folder; test doubles are used as they are.
+        if embedder is embeddings:
+            embedder = embeddings.DiskCachedEmbedder(settings.data_dir / "passage_vectors.npz", embeddings)
         self.embedder = embedder
         self.conn: sqlite3.Connection = db.connect(settings.db_path)
         self.vectors = VectorStore(settings.index_path, embeddings.DIMENSIONS)

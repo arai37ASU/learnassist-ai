@@ -320,5 +320,7 @@ def __getattr__(name: str):
     if name == "app":
         logging.basicConfig(level=logging.INFO)
         globals()["app"] = create_app()
+        from learnassist import embeddings
+        embeddings.embed_query("warm up")  # load the model now, not on the first visitor's question
         return globals()["app"]
     raise AttributeError(name)

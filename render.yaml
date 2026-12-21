@@ -1,0 +1,16 @@
+# Render Blueprint for the free, read-only public demo.
+# In Render: New > Blueprint, pick this repository, and it creates the service below.
+services:
+  - type: web
+    name: learnassist-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "1"
+      - key: LEARNASSIST_ALLOWED_HOSTS
+        value: "*.onrender.com"
+      - key: LEARNASSIST_REPO_URL
+        value: https://github.com/arai37ASU/learnassist-ai

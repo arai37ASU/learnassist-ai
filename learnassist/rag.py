@@ -211,6 +211,12 @@ def answer_with_model(question: str, retrieved: list[RetrievedChunk], provider: 
     return AnswerResult(question, text, status, provider.name, provider.model, citations, retrieved, issues)
 
 
+def candidate_sentences(text: str) -> list[str]:
+    """Sentences the extractive baseline may quote: never from a paragraph that looks like injected instructions."""
+    return [sentence for paragraph in re.split(r"\n\s*\n", text) if not looks_like_injection(paragraph)
+            for sentence in split_sentences(paragraph) if len(sentence) >= 30]
+
+
 def answer_extractive(question: str, retrieved: list[RetrievedChunk], library: CourseLibrary,
                       threshold: float, max_sentences: int = 2) -> AnswerResult:
     """No-LLM baseline: quote the retrieved sentences most similar to the question.
@@ -219,9 +225,7 @@ def answer_extractive(question: str, retrieved: list[RetrievedChunk], library: C
     quality and refusal behavior, not as a measure of answer writing. Paragraphs that
     look like injected instructions are never quoted."""
     sources = source_ids([c for c in retrieved if c.score >= threshold] or retrieved[:1])
-    candidates = [(sid, sentence) for sid, chunk in sources.items()
-                  for paragraph in re.split(r"\n\s*\n", chunk.text) if not looks_like_injection(paragraph)
-                  for sentence in split_sentences(paragraph) if len(sentence) >= 30]
+    candidates = [(sid, sentence) for sid, chunk in sources.items() for sentence in candidate_sentences(chunk.text)]
     if not candidates:
         return AnswerResult(question, INSUFFICIENT_MESSAGE, "insufficient_evidence", ProviderRegistry.EXTRACTIVE,
                             None, retrieved=retrieved)
