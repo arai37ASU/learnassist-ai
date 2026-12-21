@@ -157,7 +157,7 @@ export function Logo({ showWordmark = true }: { showWordmark?: boolean }) {
 export function HeroTitle() {
   const [splash, setSplash] = useState(0);
   return (
-    <h1 className="chroma chroma-live text-[clamp(26px,8vw,92px)] leading-none uppercase">
+    <h1 className="chroma chroma-live relative z-10 text-[clamp(26px,8vw,92px)] leading-none uppercase">
       <button
         type="button"
         onClick={() => { setSplash((s) => s + 1); play("success"); }}

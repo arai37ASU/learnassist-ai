@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from learnassist import api as api_module
-from learnassist.api import RateLimiter, create_app, host_allowed
+from learnassist.api import RateLimiter, client_key, create_app, host_allowed
 from learnassist.library import CourseLibrary
 from learnassist.llm import ProviderRegistry
 from tests.conftest import FakeEmbedder, FakeProvider
@@ -80,3 +80,35 @@ def test_wildcard_hosts_for_the_space_domain():
     assert host_allowed("localhost", hosts)
     assert not host_allowed("evil.example.com", hosts)
     assert not host_allowed("hf.space.evil.com", hosts)
+
+
+def test_faked_forwarded_addresses_do_not_escape_the_limit(demo, monkeypatch):
+    client, _ = demo
+    monkeypatch.setattr(api_module, "DEMO_RATE_LIMIT", 3)
+    limited = TestClient(create_app(client.app.state.library.settings, client.app.state.library,
+                                    client.app.state.providers, seed_samples=False))
+    # The client writes the first entry; the proxy appends the real address last.
+    codes = [limited.post("/api/search", json={"query": "heaps"},
+                          headers={"x-forwarded-for": f"10.0.0.{i}, 203.0.113.7"}).status_code for i in range(5)]
+    assert codes == [200, 200, 200, 429, 429]
+
+
+def test_the_whole_site_has_a_cap(demo, monkeypatch):
+    client, _ = demo
+    monkeypatch.setattr(api_module, "DEMO_GLOBAL_LIMIT", 4)
+    limited = TestClient(create_app(client.app.state.library.settings, client.app.state.library,
+                                    client.app.state.providers, seed_samples=False))
+    codes = [limited.post("/api/search", json={"query": "heaps"},
+                          headers={"cf-connecting-ip": f"198.51.100.{i}"}).status_code for i in range(6)]
+    assert codes == [200, 200, 200, 200, 429, 429]
+
+
+def test_client_key_prefers_edge_headers():
+    from starlette.requests import Request
+
+    def request(headers):
+        return Request({"type": "http", "headers": [(k.encode(), v.encode()) for k, v in headers.items()], "client": ("10.1.1.1", 1)})
+
+    assert client_key(request({"cf-connecting-ip": "198.51.100.9", "x-forwarded-for": "1.2.3.4"})) == "198.51.100.9"
+    assert client_key(request({"x-forwarded-for": "1.2.3.4, 203.0.113.7"})) == "203.0.113.7"
+    assert client_key(request({})) == "10.1.1.1"

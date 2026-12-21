@@ -1,5 +1,7 @@
 # LearnAssist AI
 
+**Live demo (read-only):** https://learnassist-demo.onrender.com · it sleeps when idle, so the first visit can take about two minutes to wake.
+
 A course assistant that answers student questions from uploaded course materials, cites the exact passage behind each claim, writes practice quizzes and flashcards, and exposes the course library to other AI tools through a Model Context Protocol (MCP) server. An evaluation suite measures how well it does on a fixed question set.
 
 ![The LearnAssist surface screen: a pixel sky, Pip in a boat, and the dive menu](docs/screenshots/home-pip.jpg)
@@ -259,7 +261,7 @@ cd frontend && npm install && npm run build
 
 ### Public demo
 
-A read-only version runs on Render's free tier: visitors can ask about the sample courses and inspect citations, while uploads, deletes and AI-model features are switched off and questions are rate-limited. Tested under Render's free limits (512 MB, 0.1 CPU): about 250 MB of memory and answers in about a second. Setup steps: [docs/deploy.md](docs/deploy.md).
+A read-only version runs on Render's free tier: visitors can ask about the sample courses and inspect citations, while uploads, deletes and AI-model features are switched off and questions are rate-limited per visitor and for the whole site. Tested under Render's free limits (512 MB, 0.1 CPU): about 250 MB of memory and answers in about a second. It is live at https://learnassist-demo.onrender.com. Setup steps: [docs/deploy.md](docs/deploy.md).
 
 ### With Docker
 
@@ -334,7 +336,7 @@ A test checks that every golden evidence phrase still exists in the sample docum
 ## Testing
 
 ```bash
-.venv/bin/pytest -q          # 127 passed
+.venv/bin/pytest -q          # 130 passed
 .venv/bin/ruff check .
 cd frontend && npm run build # type-check and build
 ```

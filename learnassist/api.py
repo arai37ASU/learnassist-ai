@@ -46,8 +46,23 @@ def host_allowed(hostname: str, hosts: list[str]) -> bool:
 DEMO_ALLOWED_POSTS = ("/api/ask", "/api/agent", "/api/search", "/api/tools/")
 DEMO_READ_ONLY = "This is a read-only public demo. Run LearnAssist locally to upload notes or change courses."
 DEMO_RATE_LIMIT = 20  # questions per client per minute
+DEMO_GLOBAL_LIMIT = 120  # questions per minute across all clients, so faked addresses can't overload the server
 DEMO_NO_MODEL = ("The public demo has no language model, so any-topic answers are off here. "
                  "Run LearnAssist locally with Ollama to use them.")
+
+
+def client_key(request: Request) -> str:
+    """Best guess at the real visitor address behind the host's proxy.
+
+    The first X-Forwarded-For entry is written by the client and can be faked, so it is never used.
+    Headers set by the edge network come first, then the entry the nearest proxy appended."""
+    for header in ("cf-connecting-ip", "true-client-ip"):
+        if request.headers.get(header):
+            return request.headers[header].strip()
+    forwarded = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+    if forwarded:
+        return forwarded[-1]
+    return request.client.host if request.client else "?"
 
 
 class RateLimiter:
@@ -134,6 +149,7 @@ def create_app(settings: Settings | None = None, library: CourseLibrary | None =
     app = FastAPI(title="LearnAssist AI", version="1.0.0")
     hosts = allowed_hosts()
     limiter = RateLimiter(DEMO_RATE_LIMIT)
+    global_limiter = RateLimiter(DEMO_GLOBAL_LIMIT)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     @app.middleware("http")
@@ -146,8 +162,7 @@ def create_app(settings: Settings | None = None, library: CourseLibrary | None =
             path = request.url.path
             if request.method != "POST" or not path.startswith(DEMO_ALLOWED_POSTS):
                 return JSONResponse({"detail": DEMO_READ_ONLY}, status_code=403)
-            client = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "?")
-            if not limiter.allow(client):
+            if not limiter.allow(client_key(request)) or not global_limiter.allow("all"):
                 return JSONResponse({"detail": "Too many questions at once. Try again in a minute."}, status_code=429)
         return await call_next(request)
     app.state.library = library
