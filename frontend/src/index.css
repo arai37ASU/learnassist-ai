@@ -1,0 +1,153 @@
+@import "@fontsource-variable/nunito";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito Variable", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Workspace: a soft morning sky fading to warm cream */
+  --color-canvas: #f3f6fd;
+  --color-surface: #ffffff;
+  --color-ink: #1c2541;
+  --color-muted: #5a6385;
+  --color-faint: #929ab5;
+  --color-line: #e5e9f5;
+  --color-line-strong: #cfd6ea;
+
+  /* Sidebar (kept for small dark accents such as tooltips) */
+  --color-night: #1c2541;
+  --color-night-2: #273156;
+  --color-night-text: #dfe5f7;
+  --color-night-muted: #9aa4c7;
+
+  /* Brand: a bright friendly blue, with sunny and coral accents */
+  --color-brand: #3a6ff7;
+  --color-brand-strong: #2453d4;
+  --color-brand-deep: #1c3fa8;
+  --color-brand-soft: #e6eeff;
+  --color-brand-tint: #f4f7ff;
+  --color-amber: #ffb938;
+  --color-amber-soft: #fff1cf;
+  --color-coral: #ff8a3d;
+  --color-coral-soft: #ffeadb;
+
+  /* Study tool accents */
+  --color-quiz: #8a5cf6;
+  --color-quiz-deep: #6a3ed8;
+  --color-quiz-soft: #f1ebff;
+  --color-cards: #14b8a0;
+  --color-cards-deep: #0e8f7c;
+  --color-cards-soft: #defaf4;
+  --color-summary: #3a6ff7;
+  --color-summary-soft: #e6eeff;
+  --color-explain: #f2761d;
+  --color-explain-soft: #fff0e2;
+
+  /* Status */
+  --color-ok: #1f9d63;
+  --color-ok-deep: #157a4b;
+  --color-ok-soft: #e1f7ec;
+  --color-warn: #b86e00;
+  --color-warn-soft: #fff4dc;
+  --color-danger: #e0484d;
+  --color-danger-deep: #b8333a;
+  --color-danger-soft: #ffe9e9;
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 4px rgb(28 37 65 / 0.04), 0 10px 24px -12px rgb(28 37 65 / 0.14);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 6px 12px rgb(28 37 65 / 0.06), 0 22px 40px -16px rgb(28 37 65 / 0.28);
+}
+
+@layer base {
+  html {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #dfe9ff 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #fff0dc 0%, transparent 55%),
+      var(--color-canvas);
+    background-attachment: fixed;
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { letter-spacing: -0.01em; }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 10px;
+  }
+  ::selection { background: var(--color-amber-soft); }
+}
+
+mark {
+  background: linear-gradient(transparent 10%, var(--color-amber-soft) 10%, var(--color-amber-soft) 94%, transparent 94%);
+  box-shadow: inset 0 -3px 0 var(--color-amber);
+  border-radius: 3px;
+  color: inherit;
+  padding: 0 2px;
+}
+
+/* Tactile buttons: a solid "base" underneath that the button presses into. */
+.press {
+  --press-base: var(--color-brand-deep);
+  box-shadow: 0 4px 0 var(--press-base), 0 8px 16px -6px rgb(28 37 65 / 0.35);
+  transform: translateY(0);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, filter 0.15s ease;
+}
+.press:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 5px 0 var(--press-base), 0 12px 20px -8px rgb(28 37 65 / 0.4); }
+.press:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--press-base), 0 2px 4px rgb(28 37 65 / 0.2); }
+.press:disabled { box-shadow: 0 4px 0 #b9c1d8; }
+
+/* Soft "clay" tiles used for icons */
+.clay {
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.08), inset 0 2px 0 rgb(255 255 255 / 0.6);
+}
+
+/* Motion */
+@keyframes la-pop { 0% { transform: scale(0.92); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@keyframes la-rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes la-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes la-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes la-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-10px) scale(0.96, 1.05); } 60% { transform: translateY(0) scale(1.05, 0.94); } }
+@keyframes la-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes la-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes la-confetti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes la-pulse { 0%, 100% { opacity: 0.35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+
+.la-pop { animation: la-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.la-rise { animation: la-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.la-wiggle:hover { animation: la-wiggle 0.4s ease-in-out; }
+.la-bob { animation: la-bob 1.6s ease-in-out infinite; }
+.la-hop { animation: la-hop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 2; }
+.la-blink { animation: la-blink 4.5s infinite; transform-origin: center; transform-box: fill-box; }
+.la-fill { animation: la-fill 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: left; }
+.la-dot { animation: la-pulse 1s ease-in-out infinite; }
+.la-dot:nth-child(2) { animation-delay: 0.15s; }
+.la-dot:nth-child(3) { animation-delay: 0.3s; }
+.lift { transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s ease; }
+.lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.confetti-piece { animation: la-confetti 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+
+/* Flashcard flip */
+.flip { perspective: 1200px; }
+.flip-inner {
+  position: relative;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transform-style: preserve-3d;
+}
+.flip.is-flipped .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .la-pop, .la-rise, .la-wiggle:hover, .la-bob, .la-hop, .la-blink, .la-fill, .la-dot, .confetti-piece { animation: none !important; }
+  .flip-inner, .press, .lift { transition: none; }
+  .confetti-piece { display: none; }
+}
