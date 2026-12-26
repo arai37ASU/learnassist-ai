@@ -78,7 +78,7 @@ class AnthropicProvider:
             logger.warning("Anthropic request failed: %s", error)
             raise ProviderUnavailable(f"The Anthropic API returned an error ({error.status_code}).") from error
         except ValidationError as error:
-            logger.warning("Claude output failed validation: %s", error)
+            logger.warning("Anthropic output failed validation: %s", error)
             raise ProviderOutputError("The model's response did not match the expected format.") from error
 
         self.last_usage = Usage(response.usage.input_tokens, response.usage.output_tokens)
@@ -166,7 +166,7 @@ class ProviderRegistry:
             return [
                 {"name": self.EXTRACTIVE, "label": "Extractive baseline (no LLM)", "available": True, "model": None,
                  "generates_study_tools": False, "note": "The public demo answers by quoting the course readings."},
-                {"name": "anthropic", "label": "Claude (Anthropic API)", "available": False,
+                {"name": "anthropic", "label": "Anthropic API", "available": False,
                  "model": None, "generates_study_tools": True, "note": self.DEMO_NOTE},
                 {"name": "ollama", "label": "Local model (Ollama)", "available": False,
                  "model": None, "generates_study_tools": True, "note": self.DEMO_NOTE},
@@ -177,7 +177,7 @@ class ProviderRegistry:
             {"name": self.EXTRACTIVE, "label": "Extractive baseline (no LLM)", "available": True,
              "model": None, "generates_study_tools": False,
              "note": "Quotes the most relevant retrieved sentences. Always available; used as the evaluation baseline."},
-            {"name": "anthropic", "label": "Claude (Anthropic API)", "available": anthropic_ready,
+            {"name": "anthropic", "label": "Anthropic API", "available": anthropic_ready,
              "model": self.settings.anthropic_model, "generates_study_tools": True,
              "note": None if anthropic_ready else "Add ANTHROPIC_API_KEY to .env. It is picked up without a restart."},
             {"name": "ollama", "label": "Local model (Ollama)", "available": self._ollama_reachable(),
@@ -196,14 +196,14 @@ class ProviderRegistry:
             raise ProviderUnavailable("The public demo has no language model, so this feature is off here. "
                                       "Run LearnAssist locally with Ollama to use it.")
         if name == self.EXTRACTIVE:
-            raise ProviderUnavailable("This needs a language model. Start Ollama or add a Claude API key; "
+            raise ProviderUnavailable("This needs a language model. Start Ollama or add an Anthropic API key; "
                                       "Settings shows how. No restart needed.")
         if name in self._cache:
             return self._cache[name]
         if name == "anthropic":
             self._refresh_env()
             if not os.environ.get("ANTHROPIC_API_KEY"):
-                raise ProviderUnavailable("Claude is not configured. Add ANTHROPIC_API_KEY to .env (no restart needed).")
+                raise ProviderUnavailable("The Anthropic API is not configured. Add ANTHROPIC_API_KEY to .env (no restart needed).")
             provider = AnthropicProvider(self.settings.anthropic_model, self.settings.llm_timeout_seconds)
         elif name == "ollama":
             provider = OllamaProvider(self.settings.ollama_url, self.settings.ollama_model, self.settings.llm_timeout_seconds)

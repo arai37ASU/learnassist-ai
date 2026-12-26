@@ -73,7 +73,7 @@ export function ModelSetup({ compact = false }: { compact?: boolean }) {
         </ol>
       )}
       <p className="mt-3 text-[13px] text-faint">
-        Or use Claude: add <code className="text-cyan">ANTHROPIC_API_KEY=…</code> to the <code className="text-cyan">.env</code> file in the project folder.
+        Or use the Anthropic API: add <code className="text-cyan">ANTHROPIC_API_KEY=…</code> to the <code className="text-cyan">.env</code> file in the project folder.
       </p>
       <div className="mt-3 flex items-center gap-3">
         <Button variant="secondary" disabled={checking} onClick={async () => { setChecking(true); await refreshProviders(); setChecking(false); }}>

@@ -53,7 +53,7 @@ Two answer engines on the same **test split** (25 questions: 20 answerable, 5 th
 | Latency p50 / p95 | 131 ms / 249 ms | 4.3 s / 5.9 s | Per question, on the M2 laptop |
 | Agent routing accuracy | 92% (22/24) | 92% (22/24) | Rule-based router, independent of the model |
 
-No Claude results yet (no API key was available), and the optional LLM judge was not run: a 3B model grading its own answers would not be a meaningful check. Run `python -m learnassist.evaluation.run --provider anthropic --judge anthropic` to add both.
+No results from a hosted model yet (no API key was available), and the optional LLM judge was not run: a 3B model grading its own answers would not be a meaningful check. Run `python -m learnassist.evaluation.run --provider anthropic --judge anthropic` to add both.
 
 ### What the results show
 
@@ -73,7 +73,7 @@ The full method is in [docs/evaluation.md](docs/evaluation.md).
 flowchart LR
     subgraph Clients
         UI["React + TypeScript UI"]
-        MCPC["MCP client<br/>(Claude Code, Claude Desktop)"]
+        MCPC["MCP client<br/>(coding or desktop assistant)"]
         CLI["Evaluation CLI"]
     end
 
@@ -84,7 +84,7 @@ flowchart LR
         RAG["RAG pipeline<br/>retrieve, gate, generate, validate"]
         ST["Study tools<br/>Pydantic schemas"]
         LIB["CourseLibrary"]
-        LLM["Provider registry<br/>Claude, Ollama, extractive"]
+        LLM["Provider registry<br/>Anthropic API, Ollama, extractive"]
     end
 
     subgraph Storage
@@ -123,7 +123,7 @@ learnassist/
   vector_store.py   FAISS index keyed by chunk id
   library.py        courses, documents, retrieval
   safety.py         injection flagging and escaped <source> wrappers
-  llm.py            Claude and Ollama providers, error types, registry
+  llm.py            Anthropic and Ollama providers, error types, registry
   rag.py            the answer pipeline and citation validation
   study_tools.py    summary, flashcards, quiz, explanation
   agent.py          the rule-based study agent
@@ -167,11 +167,11 @@ Page numbers and sections come only from stored metadata, never from the model, 
 | `learnassist://courses/{course_code}/documents` | JSON list of a course's documents |
 | `learnassist://documents/{document_id}` | Full document text as Markdown with page and section headings |
 
-The search tools need no model on the server: the client's own model (Claude in Claude Code, for example) reads the passages and writes the answer. Search results carry a note that the passages are untrusted reference material, and each passage reports whether it was flagged for possible injection. Expected failures (unknown course, missing page, no model configured) are raised as `ToolError`, so the client sees the message; unexpected exceptions keep their details on the server.
+The search tools need no model on the server: the client's own model reads the passages and writes the answer. Search results carry a note that the passages are untrusted reference material, and each passage reports whether it was flagged for possible injection. Expected failures (unknown course, missing page, no model configured) are raised as `ToolError`, so the client sees the message; unexpected exceptions keep their details on the server.
 
 The tests drive the server through the SDK's own `Client`, both in-process and as a real stdio subprocess, and cover both the current protocol (2026-07-28) and the legacy `initialize` handshake (2025-11-25).
 
-### Connecting Claude Code
+### Connecting from the project folder
 
 The repository includes a project-scoped `.mcp.json`:
 
@@ -187,11 +187,11 @@ The repository includes a project-scoped `.mcp.json`:
 }
 ```
 
-Open Claude Code in the project folder, approve the `learnassist` server when asked, and check it with `/mcp`. Then ask, for example: *"Use the learnassist tools to find what DSA101 says about Dijkstra's algorithm and negative weights, and cite the page."*
+Open an MCP client that reads `.mcp.json` in the project folder and approve the `learnassist` server when asked. Then ask, for example: *"Use the learnassist tools to find what DSA101 says about Dijkstra's algorithm and negative weights, and cite the page."*
 
-### Connecting Claude Desktop
+### Connecting a desktop client
 
-Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), with absolute paths:
+Add this to the client's MCP configuration file, with absolute paths:
 
 ```json
 {
@@ -226,7 +226,7 @@ The **study agent** (`agent.py`) routes each request to one tool with ordered re
 - **Uploads**: allowed extensions only, 10 MB limit, `%PDF-` signature check, page limit, rejection of encrypted PDFs and of binary or non-UTF-8 text files, filenames stripped of paths, duplicate detection by SHA-256.
 - **Input validation**: Pydantic request models with length limits and patterns; the evaluation results endpoint ignores path components in run ids.
 - **Prompt injection**: retrieved text is HTML-escaped inside `<source>` wrappers, so a document cannot close its wrapper or open a fake `<system>` block. Every prompt says source text is untrusted and must not be followed. Ingestion flags chunks that look like instructions (the UI warns about them), and the extractive baseline never quotes a flagged paragraph. The sample course includes a planted injection to test this.
-- **Provider failures**: authentication, rate-limit, connection and server errors become `ProviderUnavailable` (HTTP 503); refusals, truncated output and schema mismatches become `ProviderOutputError` (HTTP 502). Both carry messages that are safe to show. Ollama gets one corrective retry on invalid JSON. Claude requests enable server-side refusal fallback.
+- **Provider failures**: authentication, rate-limit, connection and server errors become `ProviderUnavailable` (HTTP 503); refusals, truncated output and schema mismatches become `ProviderOutputError` (HTTP 502). Both carry messages that are safe to show. Ollama gets one corrective retry on invalid JSON. Anthropic API requests enable server-side refusal fallback.
 
 ![A document with a flagged chunk](docs/screenshots/library-flagged-document.jpg)
 
@@ -276,8 +276,8 @@ The image builds the frontend, installs the backend, and downloads the embedding
 | Variable | Default | Purpose |
 |---|---|---|
 | `LLM_PROVIDER` | `extractive` | Default answer engine: `extractive`, `anthropic` or `ollama`. Falls back to `extractive` if unavailable |
-| `ANTHROPIC_API_KEY` | none | Enables Claude |
-| `ANTHROPIC_MODEL` | `claude-opus-5-5` | Claude model id |
+| `ANTHROPIC_API_KEY` | none | Enables the Anthropic API |
+| `ANTHROPIC_MODEL` | see `.env.example` | Model id for the Anthropic API |
 | `OLLAMA_URL` / `OLLAMA_MODEL` | `http://localhost:11434` / `llama3.2` | Local model |
 | `LEARNASSIST_DATA_DIR` | `data/runtime` | SQLite database and FAISS index |
 | `MAX_UPLOAD_MB` / `MAX_PDF_PAGES` | `10` / `300` | Upload limits |
@@ -312,7 +312,7 @@ Ollama's JSON-schema output mode constrains generation to the schema, and the re
 
 **An instructor adds material.** In *Course library*, create a course and drop in PDFs or notes. The table shows pages, chunks and any chunks flagged for injection; clicking a file shows the chunks exactly as the assistant sees them.
 
-**A developer uses Claude Code.** With `.mcp.json` approved, Claude Code can call `search_course_materials` and `retrieve_document_section` and cite `cite_as` labels in its own answers.
+**A developer uses an MCP client.** With `.mcp.json` approved, the client can call `search_course_materials` and `retrieve_document_section` and cite `cite_as` labels in its own answers.
 
 **Someone compares models.** Run the evaluation for each provider on the same split. The *Evaluation* page lists every run and shows a comparison table when more than one engine has been run on that split.
 
@@ -357,7 +357,7 @@ Tests never call a real model or download the embedding model: a word-hashing `F
 
 ## Technical decisions
 
-- **Claude through structured outputs.** `messages.parse` with a Pydantic `output_format` returns a validated object, which removes JSON parsing and repair code. Server-side refusal fallback is enabled so a declined request is retried on another model inside the same call.
+- **Structured outputs from the API.** `messages.parse` with a Pydantic `output_format` returns a validated object, which removes JSON parsing and repair code. Server-side refusal fallback is enabled so a declined request is retried on another model inside the same call.
 - **Local embeddings instead of an embeddings API.** `bge-small-en-v1.5` runs on CPU through ONNX: no key, no cost per upload, no course text sent out just to be indexed, and the same model in tests, CI and Docker.
 - **FAISS exact search with SQLite as the source of truth.** At course scale (thousands of chunks), exact search costs milliseconds and avoids the recall loss of approximate indexes. Keeping text and metadata in SQLite means the index holds only vectors and can be rebuilt. Chroma would also work but brings its own storage layer that duplicates SQLite's job.
 - **Chunks that never cross a page or section.** This trades slightly uneven chunk sizes for citations that are always exact.
@@ -369,7 +369,7 @@ Tests never call a real model or download the embedding model: a word-hashing `F
 
 ## Known limitations
 
-- **Only a small local model has been evaluated.** Llama 3.2 (3B) is the only LLM measured; Claude is covered by mocked tests only, and the LLM judge has not been run.
+- **Only a small local model has been evaluated.** Llama 3.2 (3B) is the only LLM measured; the Anthropic API is covered by mocked tests only, and the LLM judge has not been run.
 - **Refusal by threshold does not work for in-domain gaps** (20% correct refusals on test). It relies on the LLM's own judgment, which is unmeasured here.
 - **The extractive baseline always quotes two sentences**, so the second can be irrelevant (it added a late-work sentence to an office-hours answer).
 - **The golden set is small** (25 test questions, 5 refusal cases), so one question changes a rate by 4 to 20 points. Treat the numbers as indicative.
@@ -379,11 +379,11 @@ Tests never call a real model or download the embedding model: a word-hashing `F
 - **Injection flagging is a pattern list.** It catches common phrasings, not every attack; the escaping and the system rule are the main defense.
 - **Any-topic answers are not evaluated.** They come from the model's general knowledge, so the citation and refusal checks don't apply; they are labelled in the UI and excluded from the evaluation numbers.
 - **No authentication or per-user data.** It is a single-user demo and should not be deployed publicly as is.
-- **The MCP server was tested with the official SDK client**, not inside Claude Code or Claude Desktop themselves.
+- **The MCP server was tested with the official SDK client**, not inside a third-party desktop or coding client.
 
 ## Future improvements
 
-1. Run the evaluation with Claude and the LLM judge, and compare it with Llama 3.2.
+1. Run the evaluation with a larger hosted model and the LLM judge, and compare it with Llama 3.2.
 2. When a model answers with no citation, retry once asking it to cite, then measure the effect on a fresh question set rather than the current test split.
 2. Add hybrid retrieval (BM25 plus vectors) or a cross-encoder reranker, and test whether reranker scores separate unanswerable questions better than cosine similarity does.
 3. Grow the golden set, with more in-domain refusal cases, written by someone other than the author of the materials.

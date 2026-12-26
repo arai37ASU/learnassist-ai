@@ -105,7 +105,7 @@ async def test_resources(registry, seeded):
 
 
 async def test_server_starts_over_stdio(tmp_path):
-    """The real transport: launch the server as a subprocess, as Claude Code would."""
+    """The real transport: launch the server as a subprocess, as an MCP client would."""
     params = StdioServerParameters(command=sys.executable, args=["-m", "learnassist.mcp_server"],
                                    env={"LEARNASSIST_DATA_DIR": str(tmp_path)}, cwd=str(PROJECT_ROOT))
     async with Client(params, mode="legacy") as client:

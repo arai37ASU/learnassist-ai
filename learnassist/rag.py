@@ -189,7 +189,7 @@ class Assistant:
         provider_name = provider_name or self.providers.default_name()
         if provider_name == ProviderRegistry.EXTRACTIVE:
             raise ProviderUnavailable(
-                "Answering any topic needs a language model. Start Ollama or add a Claude API key (see Settings).")
+                "Answering any topic needs a language model. Start Ollama or add an Anthropic API key (see Settings).")
         provider = self.providers.get(provider_name)
         started = time.perf_counter()
         draft = provider.generate(GENERAL_SYSTEM, f"<question>\n{question.strip()}\n</question>", GeneralAnswer)

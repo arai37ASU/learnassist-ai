@@ -46,7 +46,7 @@ These are computed by plain code in `learnassist/evaluation/metrics.py`. The sam
 
 `learnassist/evaluation/judge.py` asks an LLM to grade each answered question, given the question, the reference answer, the cited passages and the answer. It returns a structured `Verdict`: `correct`, `faithful`, a list of unsupported claims, and short reasoning. Model judgments are useful for paraphrases and subtle errors that string matching misses, but they are subjective and can be biased (for example toward fluent answers, or toward the judge's own model family). For that reason they are reported in a separate, labelled section and never mixed into the deterministic numbers.
 
-No judge results exist yet. Claude was not available, and using Llama 3.2 to grade its own answers would not be a meaningful check.
+No judge results exist yet. No hosted model was available, and using Llama 3.2 to grade its own answers would not be a meaningful check.
 
 ## Calibrating the relevance gate
 

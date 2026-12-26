@@ -1,4 +1,4 @@
-"""MCP server exposing the course library to any MCP client (Claude Code, Claude Desktop, ...).
+"""MCP server exposing the course library to any MCP client.
 
 It uses the official MCP Python SDK and talks over stdio. It reads the same SQLite
 database and FAISS index as the web app, through the same CourseLibrary class, so
@@ -142,7 +142,7 @@ def answer_course_question(question: str, course_code: str | None = None) -> dic
 @server.tool()
 @reported
 def summarize_course_material(course_code: str, document_id: int | None = None, topic: str | None = None) -> dict:
-    """Summarize a whole course, one document, or one topic. Needs Claude or Ollama configured on the server."""
+    """Summarize a whole course, one document, or one topic. Needs the Anthropic API or Ollama configured on the server."""
     library, providers = services()
     return StudyTools(library).summarize(providers.get(providers.default_name()), course_id_for(course_code),
                                          document_id, topic)
@@ -153,7 +153,7 @@ def summarize_course_material(course_code: str, document_id: int | None = None, 
 def generate_practice_quiz(course_code: str, topic: str | None = None,
                            difficulty: Literal["easy", "medium", "hard"] = "medium", num_questions: int = 5) -> dict:
     """Generate multiple-choice practice questions, each tied to a course source.
-    Needs Claude or Ollama configured on the server."""
+    Needs the Anthropic API or Ollama configured on the server."""
     library, providers = services()
     return StudyTools(library).quiz(providers.get(providers.default_name()), course_id_for(course_code),
                                     topic, difficulty, max(1, min(num_questions, 15)))
